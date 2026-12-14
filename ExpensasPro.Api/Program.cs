@@ -84,6 +84,7 @@ var app = builder.Build();
 
 // Ejecutar Seed inicial de Roles y Usuario Admin
 await DbInitializer.SeedIdentityAsync(app.Services);
+await DbInitializer.SeedInitialDataAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
