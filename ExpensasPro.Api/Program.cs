@@ -57,6 +57,7 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IContratoService, ContratoService>();
 builder.Services.AddScoped<IPedidoService, PedidoService>();
 builder.Services.AddScoped<IConsorcioService, ConsorcioService>();
+builder.Services.AddScoped<IGestionService, GestionService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
