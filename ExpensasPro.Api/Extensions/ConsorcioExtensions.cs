@@ -1,5 +1,4 @@
 using ExpensasPro.Api.DTOs.Consorcios;
-using ExpensasPro.Api.DTOs.Contratos;
 using ExpensasPro.Api.Entities;
 
 namespace ExpensasPro.Api.Extensions;
