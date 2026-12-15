@@ -82,6 +82,7 @@ public class AppDbContext : IdentityDbContext<Usuario, Rol, int>
 
         modelBuilder.Entity<Contrato>(entity =>
         {
+            entity.Property(e => e.Codigo).HasMaxLength(4).IsRequired();
             entity.Property(e => e.Denominacion).HasMaxLength(300);
             entity.Property(e => e.Domicilio).HasMaxLength(200);
             entity.Property(e => e.Telefono).HasMaxLength(20);

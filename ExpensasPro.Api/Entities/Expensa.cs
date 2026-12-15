@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace ExpensasPro.Api.Entities;
 
 public class Expensa
@@ -22,4 +24,13 @@ public class Expensa
     public Consorcio Consorcio { get; set; }
     public Contrato Contrato { get; set; }
     public ArchivoPublicacion ArchivoPublicacion { get; set; }
+    
+    [NotMapped]
+    public DateTime UltimoVencimiento
+    {
+        get
+        {
+            return FechaSegundoVencimiento ?? FechaPrimerVencimiento;
+        }
+    }
 }
