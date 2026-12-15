@@ -2,6 +2,7 @@ using System.Text;
 using ExpensasPro.Api.Data;
 using ExpensasPro.Api.Entities;
 using ExpensasPro.Api.Services;
+using ExpensasPro.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -51,6 +52,9 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<JwtTokenService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<IContratoService, ContratoService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
