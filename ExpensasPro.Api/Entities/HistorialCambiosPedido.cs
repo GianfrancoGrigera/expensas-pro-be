@@ -6,7 +6,7 @@ public class HistorialCambiosPedido
     public int PedidoId { get; set; }
     public int UsuarioId { get; set; }
     public DateTime FechaCambio { get; set; }
-    public int CodigoConsorcio { get; set; }
+    public int? CodigoConsorcio { get; set; }
     public string PropiedadCambio { get; set; } = string.Empty;
     public string ValorPrevio { get; set; } = string.Empty;
     

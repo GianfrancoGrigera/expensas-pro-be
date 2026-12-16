@@ -1,6 +1,8 @@
 using ExpensasPro.Api.Data;
 using ExpensasPro.Api.DTOs.Pedidos;
 using ExpensasPro.Api.Entities;
+using ExpensasPro.Api.Enums;
+using ExpensasPro.Api.Extensions;
 using ExpensasPro.Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,17 +19,31 @@ public class PedidoService : IPedidoService
         _currentUser = currentUser;
     }
     
-    public async Task<IEnumerable<PedidoResponseDto>> GetAllAsync(int? contratoId = null)
+    public async Task<IEnumerable<PedidoResponseDto>> GetAllAsync(PedidoFilterDto filter)
     {
         var query = _context.Pedidos
             .AsNoTracking()
-            .Include(p => p.Contrato)
-            .Include(p => p.Consorcios)
             .AsQueryable();
-
-        if (contratoId.HasValue)
+        
+        if (filter.ContratoId.HasValue)
         {
-            query = query.Where(p => p.ContratoId == contratoId.Value);
+            query = query.Where(p => p.ContratoId == filter.ContratoId.Value);
+        }
+        
+        if (filter.PedidoId.HasValue)
+        {
+            query = query.Where(p => p.Id == filter.PedidoId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.CodigoContrato))
+        {
+            var codigoNormalizado = filter.CodigoContrato.Trim().ToLower();
+            query = query.Where(p => p.Contrato.Codigo.ToLower().Contains(codigoNormalizado));
+        }
+
+        if (filter.Estado.HasValue)
+        {
+            query = query.Where(p => p.Estado == filter.Estado.Value);
         }
 
         return await query
@@ -36,9 +52,11 @@ public class PedidoService : IPedidoService
             {
                 Id = p.Id,
                 ContratoId = p.ContratoId,
+                ContratoCodigo = p.Contrato.Codigo,
                 ContratoDenominacion = p.Contrato.Denominacion,
                 Estado = p.Estado,
                 FechaCreacion = p.FechaCreacion,
+                FechaAprobacion = p.FechaAprobacion,
                 CantidadConsorcios = p.Consorcios.Count
             })
             .ToListAsync();
@@ -115,5 +133,168 @@ public class PedidoService : IPedidoService
                 UsuarioNombre = $"{h.Usuario.Nombre} {h.Usuario.Apellido}".Trim()
             })
             .ToListAsync();
+    }
+    
+    public async Task<bool> ActivateAsync(int id)
+    {
+        var pedido = await _context.Pedidos.FirstOrDefaultAsync(p => p.Id == id);
+        if (pedido is null)
+            return false;
+
+        var usuarioId = _currentUser.UsuarioId
+            ?? throw new UnauthorizedAccessException("No se pudo identificar al usuario autenticado.");
+
+        if (pedido.Estado != PedidoEstado.Pendiente)
+            throw new InvalidOperationException($"Solo se pueden activar pedidos en estado 'Pendiente'. Estado actual: '{pedido.Estado}'.");
+
+        var ahora = DateTime.Now;
+        var estadoPrevio = pedido.Estado;
+
+        // Si el contrato ya tiene otro pedido en estado "Activo", pasarlo a "Inactivo"
+        var pedidosActivosAnteriores = await _context.Pedidos
+            .Where(p => p.ContratoId == pedido.ContratoId &&
+                        p.Id != pedido.Id &&
+                        p.Estado == PedidoEstado.Activo)
+            .ToListAsync();
+
+        foreach (var anterior in pedidosActivosAnteriores)
+        {
+            var estadoAnterior = anterior.Estado;
+            anterior.Estado = PedidoEstado.Inactivo;
+
+            await _context.HistorialCambiosPedidos.AddAsync(new HistorialCambiosPedido
+            {
+                PedidoId = anterior.Id,
+                UsuarioId = usuarioId,
+                PropiedadCambio = "Estado",
+                ValorPrevio = estadoAnterior.MapToText(),
+                FechaCambio = ahora
+            });
+        }
+
+        pedido.Estado = PedidoEstado.Activo;
+        pedido.FechaAprobacion = ahora;
+
+        await _context.HistorialCambiosPedidos.AddAsync(new HistorialCambiosPedido
+        {
+            PedidoId = pedido.Id,
+            UsuarioId = usuarioId,
+            PropiedadCambio = "Estado",
+            ValorPrevio = estadoPrevio.MapToText(),
+            FechaCambio = ahora
+        });
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+    
+    public async Task<bool> CancelAsync(int id)
+    {
+        var pedido = await _context.Pedidos.FirstOrDefaultAsync(p => p.Id == id);
+        if (pedido is null)
+            return false;
+
+        var usuarioId = _currentUser.UsuarioId
+                        ?? throw new UnauthorizedAccessException("No se pudo identificar al usuario autenticado.");
+
+        if (pedido.Estado != PedidoEstado.Pendiente)
+            throw new InvalidOperationException($"Solo se pueden anular pedidos en estado 'Pendiente'. Estado actual: '{pedido.Estado}'.");
+
+        var tieneConsorciosConDeuda = await _context.Expensas.AnyAsync(e =>
+            e.Consorcio.PedidoId == id &&
+            e.UltimoVencimiento >= DateTime.Now);
+
+        if (tieneConsorciosConDeuda)
+            throw new InvalidOperationException("No se puede anular el pedido porque posee consorcios con deuda vigente.");
+
+        var estadoPrevio = pedido.Estado;
+        pedido.Estado = PedidoEstado.Cancelado;
+
+        await _context.HistorialCambiosPedidos.AddAsync(new HistorialCambiosPedido
+        {
+            PedidoId = pedido.Id,
+            UsuarioId = usuarioId,
+            PropiedadCambio = "Estado",
+            ValorPrevio = estadoPrevio.MapToText(),
+            FechaCambio = DateTime.UtcNow
+        });
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+    
+    public async Task<PedidoResponseDto?> DuplicateAsync(int id, bool confirmarConDeuda = false)
+    {
+        var pedidoOrigen = await _context.Pedidos
+            .AsNoTracking()
+            .Include(p => p.Consorcios)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (pedidoOrigen is null)
+            return null;
+
+        var usuarioId = _currentUser.UsuarioId
+            ?? throw new UnauthorizedAccessException("No se pudo identificar al usuario autenticado.");
+
+        if (pedidoOrigen.Estado == PedidoEstado.Pendiente)
+            throw new InvalidOperationException("No se puede duplicar un pedido que se encuentra en estado 'Pendiente'.");
+
+        var clienteTienePedidoPendiente = await _context.Pedidos.AnyAsync(p =>
+            p.ContratoId == pedidoOrigen.ContratoId &&
+            p.Estado == PedidoEstado.Pendiente);
+
+        if (clienteTienePedidoPendiente)
+            throw new InvalidOperationException("El contrato ya posee un pedido en estado 'Pendiente'. Debe activarlo o anularlo antes de duplicar otro.");
+
+        if (!confirmarConDeuda)
+        {
+            var tieneDeudaVigente = await _context.Expensas.AnyAsync(e =>
+                e.Consorcio.PedidoId == id &&
+                e.UltimoVencimiento >= DateTime.Now);
+
+            if (tieneDeudaVigente)
+                throw new DeudaVigenteConfirmationException("El pedido seleccionado posee deuda vigente. ¿Desea duplicar el pedido igualmente?");
+        }
+
+        var ahora = DateTime.Now;
+
+        // 5. Crear el nuevo pedido en estado "Pendiente" clonando los consorcios del pedido origen
+        var nuevoPedido = new Pedido
+        {
+            ContratoId = pedidoOrigen.ContratoId,
+            Estado = PedidoEstado.Pendiente,
+            FechaCreacion = ahora,
+            FechaAprobacion = null,
+            Consorcios = pedidoOrigen.Consorcios.Select(c => new Consorcio
+            {
+                Denominacion = c.Denominacion,
+                Domicilio = c.Domicilio,
+                Cuit = c.Cuit,
+                Cbu = c.Cbu,
+                CbuCuit = c.CbuCuit,
+                CiudadId = c.CiudadId,
+                CondicionIvaId = c.CondicionIvaId
+            }).ToList(),
+            HistorialCambios = new List<HistorialCambiosPedido>
+            {
+                new()
+                {
+                    UsuarioId = usuarioId,
+                    PropiedadCambio = "Creación (Duplicación)",
+                    ValorPrevio = $"Pedido origen #{pedidoOrigen.Id}",
+                    FechaCambio = ahora
+                }
+            }
+        };
+
+        await _context.Pedidos.AddAsync(nuevoPedido);
+        await _context.SaveChangesAsync();
+
+        return await GetByIdAsync(nuevoPedido.Id);
+    }
+    
+    public class DeudaVigenteConfirmationException : Exception
+    {
+        public DeudaVigenteConfirmationException(string message) : base(message) { }
     }
 }

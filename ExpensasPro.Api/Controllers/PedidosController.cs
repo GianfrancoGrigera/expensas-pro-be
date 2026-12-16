@@ -1,4 +1,5 @@
 using ExpensasPro.Api.DTOs.Pedidos;
+using ExpensasPro.Api.Services;
 using ExpensasPro.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,9 +19,10 @@ public class PedidosController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<PedidoResponseDto>>> GetAll([FromQuery] int? contratoId)
+    [Authorize(Roles = "Admin,Representante,Administrativo")]
+    public async Task<ActionResult<IEnumerable<PedidoResponseDto>>> GetAll([FromQuery] PedidoFilterDto filter)
     {
-        var pedidos = await _pedidoService.GetAllAsync(contratoId);
+        var pedidos = await _pedidoService.GetAllAsync(filter);
         return Ok(pedidos);
     }
 
@@ -76,4 +78,82 @@ public class PedidosController : ControllerBase
             return NotFound(new { message = ex.Message });
         }
     }
+    
+    [HttpPatch("{id:int}/activar")]
+    [Authorize(Roles = "Admin,Representante")]
+    public async Task<IActionResult> Activar(int id)
+    {
+        try
+        {
+            var activado = await _pedidoService.ActivateAsync(id);
+            if (!activado)
+                return NotFound(new { message = $"No se encontró el pedido con ID {id}." });
+
+            return Ok(new { message = "Pedido activado correctamente." });
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+    
+    [HttpPatch("{id:int}/anular")]
+    [Authorize(Roles = "Admin,Representante")]
+    public async Task<IActionResult> Anular(int id)
+    {
+        try
+        {
+            var anulado = await _pedidoService.CancelAsync(id);
+            if (!anulado)
+                return NotFound(new { message = $"No se encontró el pedido con ID {id}." });
+
+            return Ok(new { message = "Pedido anulado correctamente." });
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+    
+    [HttpPost("{id:int}/duplicar")]
+    [Authorize(Roles = "Admin,Representante")]
+    public async Task<ActionResult<PedidoResponseDto>> Duplicar(
+        int id,
+        [FromQuery] bool confirmarConDeuda = false)
+    {
+        try
+        {
+            var duplicado = await _pedidoService.DuplicateAsync(id, confirmarConDeuda);
+            if (duplicado is null)
+                return NotFound(new { message = $"No se encontró el pedido con ID {id}." });
+
+            return CreatedAtAction(nameof(GetById), new { id = duplicado.Id }, duplicado);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (PedidoService.DeudaVigenteConfirmationException ex)
+        {
+            return Conflict(new
+            {
+                requiresConfirmation = true,
+                message = ex.Message
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+    
+    // TODO: Descargar Anexo de Pedido
 }
