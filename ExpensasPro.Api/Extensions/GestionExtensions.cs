@@ -15,10 +15,8 @@ public static class GestionExtensions
             UsuarioReponsableId = g.UsuarioReponsableId,
             UsuarioResponsableNombre = $"{g.Usuario.Nombre} {g.Usuario.Apellido}".Trim(),
             Estado = g.Estado,
-            EstadoDescripcion = g.Estado.ToString(),
             FechaCreacion = g.FechaCreacion,
             FechaActualizacion = g.FechaActualizacion,
-            FechaProgramada = g.FechaProgramada,
             TipoGestion = g.TipoGestion,
             TipoAsunto = g.TipoAsunto
         };

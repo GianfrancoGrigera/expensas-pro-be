@@ -19,16 +19,16 @@ public class GestionesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<GestionResponseDto>>> GetAll(
-        [FromQuery] int? contratoId,
-        [FromQuery] GestionEstado? estado)
+    [Authorize(Roles = "Admin,Representante,Administrativo")]
+    public async Task<ActionResult<IEnumerable<GestionResponseDto>>> GetAll([FromQuery] GestionFilterDto filter)
     {
-        var gestiones = await _gestionService.GetAllAsync(contratoId, estado);
+        var gestiones = await _gestionService.GetAllAsync(filter);
         return Ok(gestiones);
     }
     
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<GestionResponseDto>> GetById(int id)
+    [Authorize(Roles = "Admin,Representante,Administrativo")]
+    public async Task<ActionResult<GestionDetailResponseDto>> GetById(int id)
     {
         try
         {
@@ -45,6 +45,7 @@ public class GestionesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,Representante,Administrativo")]
     public async Task<ActionResult<GestionResponseDto>> Create([FromBody] CreateGestionDto dto)
     {
         try
@@ -56,13 +57,14 @@ public class GestionesController : ControllerBase
         {
             return Forbid();
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             return BadRequest(new { message = ex.Message });
         }
     }
     
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin,Representante,Administrativo")]
     public async Task<ActionResult<GestionResponseDto>> Update(int id, [FromBody] UpdateGestionDto dto)
     {
         try
@@ -77,7 +79,7 @@ public class GestionesController : ControllerBase
         {
             return Forbid();
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             return BadRequest(new { message = ex.Message });
         }
@@ -117,6 +119,50 @@ public class GestionesController : ControllerBase
         catch (ArgumentException ex)
         {
             return NotFound(new { message = ex.Message });
+        }
+    }
+    
+    [HttpPost("{id:int}/notificar-responsable")]
+    [Authorize(Roles = "Admin,Representante,Administrativo")]
+    public async Task<IActionResult> NotificarResponsable(int id)
+    {
+        try
+        {
+            var notificado = await _gestionService.NotofyResponsibleAsync(id);
+            if (!notificado)
+                return NotFound(new { message = $"No se encontró la gestión con ID {id}." });
+
+            return Ok(new { message = "Notificación enviada por email y sistema interno al responsable asignado." });
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+    
+    [HttpPatch("{id:int}/reabrir")]
+    [Authorize(Roles = "Admin,Representante,Administrativo")]
+    public async Task<ActionResult<GestionDetailResponseDto>> Reabrir(int id)
+    {
+        try
+        {
+            var reabierta = await _gestionService.ReopenAsync(id);
+            if (reabierta is null)
+                return NotFound(new { message = $"No se encontró la gestión con ID {id}." });
+
+            return Ok(reabierta);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
         }
     }
 }
