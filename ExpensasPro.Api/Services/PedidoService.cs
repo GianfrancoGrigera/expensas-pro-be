@@ -111,28 +111,32 @@ public class PedidoService : IPedidoService
     
     public async Task<IEnumerable<HistorialPedidoDto>> GetHistoricalsAsync(int pedidoId)
     {
-        var pedido = await _context.Pedidos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == pedidoId);
+        var pedido = await _context.Pedidos
+            .AsNoTracking()
+            .Where(p => p.Id == pedidoId)
+            .Select(p => new { p.Id, p.ContratoId })
+            .FirstOrDefaultAsync();
+
         if (pedido is null)
-            throw new ArgumentException($"No se encontró el pedido con ID {pedidoId}.");
+            throw new KeyNotFoundException($"No se encontró el pedido con ID {pedidoId}.");
 
-        if (!_currentUser.IsAdmin)
-            throw new UnauthorizedAccessException("No tienes permiso para ver el historial de este pedido.");
-
-        return await _context.HistorialCambiosPedidos
+        var cambiosPedido = await _context.HistorialCambiosPedidos
             .AsNoTracking()
             .Where(h => h.PedidoId == pedidoId)
-            .Include(h => h.Usuario)
-            .OrderByDescending(h => h.FechaCambio)
             .Select(h => new HistorialPedidoDto
             {
                 Id = h.Id,
-                PropiedadCambio = h.PropiedadCambio,
-                ValorPrevio = h.ValorPrevio,
                 FechaCambio = h.FechaCambio,
                 UsuarioId = h.UsuarioId,
-                UsuarioNombre = $"{h.Usuario.Nombre} {h.Usuario.Apellido}".Trim()
+                UsuarioNombre = $"{h.Usuario.Nombre} {h.Usuario.Apellido}".Trim(),
+                CodigoConsorcio = h.CodigoConsorcio.ToString() ?? "-",
+                PropiedadCambio = h.PropiedadCambio,
+                ValorPrevio = h.ValorPrevio
             })
+            .OrderByDescending(p => p.FechaCambio)
             .ToListAsync();
+        
+        return cambiosPedido;
     }
     
     public async Task<bool> ActivateAsync(int id)

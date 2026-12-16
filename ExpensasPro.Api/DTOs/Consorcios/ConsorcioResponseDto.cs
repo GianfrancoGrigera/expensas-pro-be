@@ -3,6 +3,7 @@ namespace ExpensasPro.Api.DTOs.Consorcios;
 public class ConsorcioResponseDto
 {
     public int Id { get; set; }
+    public int Codigo { get; set; }
     public string Denominacion { get; set; } = string.Empty;
     public string Domicilio { get; set; } = string.Empty;
     public string Cuit { get; set; } = string.Empty;

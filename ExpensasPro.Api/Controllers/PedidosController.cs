@@ -62,6 +62,7 @@ public class PedidosController : ControllerBase
     }
     
     [HttpGet("{id:int}/historial")]
+    [Authorize(Roles = "Admin,Representante,Administrativo")]
     public async Task<ActionResult<IEnumerable<HistorialPedidoDto>>> GetHistorial(int id)
     {
         try
@@ -73,7 +74,7 @@ public class PedidosController : ControllerBase
         {
             return Forbid();
         }
-        catch (ArgumentException ex)
+        catch (KeyNotFoundException ex)
         {
             return NotFound(new { message = ex.Message });
         }

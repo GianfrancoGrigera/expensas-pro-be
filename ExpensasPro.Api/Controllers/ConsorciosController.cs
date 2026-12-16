@@ -18,13 +18,26 @@ public class ConsorciosController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ConsorcioResponseDto>>> GetAll([FromQuery] int? pedidoId)
+    [Authorize(Roles = "Admin,Representante,Administrativo")]
+    public async Task<ActionResult<IEnumerable<ConsorcioResponseDto>>> GetAll([FromQuery] ConsorcioFilterDto filter)
     {
-        var consorcios = await _consorcioService.GetAllAsync(pedidoId);
-        return Ok(consorcios);
+        try
+        {
+            var consorcios = await _consorcioService.GetAllAsync(filter);
+            return Ok(consorcios);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
     }
     
     [HttpGet("{id:int}")]
+    [Authorize(Roles = "Admin,Representante,Administrativo")]
     public async Task<ActionResult<ConsorcioResponseDto>> GetById(int id)
     {
         try
@@ -42,6 +55,7 @@ public class ConsorciosController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,Representante")]
     public async Task<ActionResult<ConsorcioResponseDto>> Create([FromBody] CreateConsorcioDto dto)
     {
         try
@@ -53,13 +67,14 @@ public class ConsorciosController : ControllerBase
         {
             return Forbid();
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             return BadRequest(new { message = ex.Message });
         }
     }
     
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin,Representante")]
     public async Task<ActionResult<ConsorcioResponseDto>> Update(int id, [FromBody] UpdateConsorcioDto dto)
     {
         try
@@ -74,9 +89,34 @@ public class ConsorciosController : ControllerBase
         {
             return Forbid();
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             return BadRequest(new { message = ex.Message });
         }
     }
+    
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin,Representante")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        try
+        {
+            var eliminado = await _consorcioService.DeleteAsync(id);
+            if (!eliminado)
+                return NotFound(new { message = $"No se encontró el consorcio con ID {id}." });
+
+            return Ok(new { message = "Consorcio eliminado correctamente." });
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+    
+    // TODO: Descargar listado de Consorcios (Xlsx)
+    // TODO: Cargar expensas a Consorcios
 }
