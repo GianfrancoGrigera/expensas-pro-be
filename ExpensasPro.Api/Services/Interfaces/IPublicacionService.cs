@@ -12,12 +12,14 @@ public interface IPublicacionService
     Task<bool> DeleteArchivoPublicacionAsync(int id);
 
     // Expensas
-    Task<IEnumerable<ExpensaResponseDto>> GetExpensasAsync(
+    Task<IEnumerable<ReporteDeudaProcesadaDto>> GetExpensasAsync(
         int? contratoId = null,
         int? consorcioId = null,
         int? archivoId = null,
         string? periodo = null);
 
-    Task<ExpensaResponseDto?> GetExpensasByIdAsync(int id);
-    Task<ExpensaResponseDto?> GetExpensasByCodigoPagoAsync(string codigoPago);
+    Task<ReporteDeudaProcesadaDto?> GetExpensasByIdAsync(int id);
+    Task<ReporteDeudaProcesadaDto?> GetExpensasByCodigoPagoAsync(string codigoPago);
+    Task<IEnumerable<ReporteDeudaProcesadaDto>> GetProcessedExpensasAsync(
+        ReporteDeudaProcesadaFilterDto filter);
 }

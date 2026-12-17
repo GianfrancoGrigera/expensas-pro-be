@@ -16,9 +16,18 @@ public class ExpensasController : ControllerBase
     {
         _publicacionService = publicacionService;
     }
+    
+    [HttpGet("deuda-procesada")]
+    [Authorize(Roles = "Admin,Administrativo")]
+    public async Task<ActionResult<IEnumerable<ReporteDeudaProcesadaDto>>> GetReporteDeudaProcesada(
+        [FromQuery] ReporteDeudaProcesadaFilterDto filter)
+    {
+        var reporte = await _publicacionService.GetProcessedExpensasAsync(filter);
+        return Ok(reporte);
+    }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ExpensaResponseDto>>> GetAll(
+    public async Task<ActionResult<IEnumerable<ReporteDeudaProcesadaDto>>> GetAll(
         [FromQuery] int? contratoId,
         [FromQuery] int? consorcioId,
         [FromQuery] int? archivoId,
@@ -29,7 +38,7 @@ public class ExpensasController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<ExpensaResponseDto>> GetById(int id)
+    public async Task<ActionResult<ReporteDeudaProcesadaDto>> GetById(int id)
     {
         try
         {
@@ -48,7 +57,7 @@ public class ExpensasController : ControllerBase
     // Endpoint público útil para un portal de pago de propietarios usando el código de 16 caracteres
     [HttpGet("codigo-pago/{codigoPago}")]
     [AllowAnonymous]
-    public async Task<ActionResult<ExpensaResponseDto>> GetByCodigoPago(string codigoPago)
+    public async Task<ActionResult<ReporteDeudaProcesadaDto>> GetByCodigoPago(string codigoPago)
     {
         var expensa = await _publicacionService.GetExpensasByCodigoPagoAsync(codigoPago);
         if (expensa is null)

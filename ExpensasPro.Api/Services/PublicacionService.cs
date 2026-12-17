@@ -135,7 +135,7 @@ public class PublicacionService : IPublicacionService
         return true;
     }
 
-    public async Task<IEnumerable<ExpensaResponseDto>> GetExpensasAsync(int? contratoId = null, int? consorcioId = null, int? archivoId = null, string? periodo = null)
+    public async Task<IEnumerable<ReporteDeudaProcesadaDto>> GetExpensasAsync(int? contratoId = null, int? consorcioId = null, int? archivoId = null, string? periodo = null)
     {
         var query = _context.Expensas
             .AsNoTracking()
@@ -165,7 +165,7 @@ public class PublicacionService : IPublicacionService
             .ToListAsync();
     }
 
-    public async Task<ExpensaResponseDto?> GetExpensasByIdAsync(int id)
+    public async Task<ReporteDeudaProcesadaDto?> GetExpensasByIdAsync(int id)
     {
         var expensa = await _context.Expensas
             .AsNoTracking()
@@ -179,7 +179,7 @@ public class PublicacionService : IPublicacionService
         return expensa.MapToDto();
     }
 
-    public async Task<ExpensaResponseDto?> GetExpensasByCodigoPagoAsync(string codigoPago)
+    public async Task<ReporteDeudaProcesadaDto?> GetExpensasByCodigoPagoAsync(string codigoPago)
     {
         var codigoNormalizado = codigoPago.Trim();
 
@@ -191,5 +191,84 @@ public class PublicacionService : IPublicacionService
             .FirstOrDefaultAsync(e => e.CodigoPago == codigoNormalizado);
 
         return expensa is null ? null : expensa.MapToDto();
+    }
+    
+    public async Task<IEnumerable<ReporteDeudaProcesadaDto>> GetProcessedExpensasAsync(
+    ReporteDeudaProcesadaFilterDto filter)
+    {
+        var ahora = DateTime.Now.Date;
+
+        var query = _context.Expensas
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(filter.CodigoContrato))
+        {
+            var codContrato = filter.CodigoContrato.Trim().ToLower();
+            query = query.Where(e => e.Contrato.Codigo.ToLower().Contains(codContrato));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.CodigoConsorcio))
+        {
+            var codConsorcio = filter.CodigoConsorcio.Trim().ToLower();
+            query = query.Where(e => e.Consorcio.Codigo.ToString().ToLower().Contains(codConsorcio));
+        }
+
+        if (filter.FechaDesde.HasValue)
+        {
+            var desde = DateTime.SpecifyKind(filter.FechaDesde.Value.Date, DateTimeKind.Utc);
+            query = query.Where(e => e.ArchivoPublicacion.FechaProcesamiento >= desde);
+        }
+
+        if (filter.FechaHasta.HasValue)
+        {
+            var hastaExclusivo = DateTime.SpecifyKind(filter.FechaHasta.Value.Date.AddDays(1), DateTimeKind.Utc);
+            query = query.Where(e => e.ArchivoPublicacion.FechaProcesamiento < hastaExclusivo);
+        }
+
+        // 4. Agrupar por ArchivoPublicacion + Contrato + Consorcio para calcular totales y vigencia
+        var agrupadoQuery = query
+            .GroupBy(e => new
+            {
+                e.ArchivoPublicacionId,
+                FechaProcesamiento = e.ArchivoPublicacion.FechaProcesamiento,
+                e.ContratoId,
+                CodigoContrato = e.Contrato.Codigo,
+                ContratoDenominacion = e.Contrato.Denominacion,
+                e.ConsorcioId,
+                CodigoConsorcio = e.Consorcio.Codigo,
+                ConsorcioDenominacion = e.Consorcio.Denominacion
+            })
+            .Select(g => new ReporteDeudaProcesadaDto
+            {
+                ArchivoPublicacionId = g.Key.ArchivoPublicacionId,
+                FechaProcesamiento = g.Key.FechaProcesamiento,
+                ContratoId = g.Key.ContratoId,
+                CodigoContrato = g.Key.CodigoContrato,
+                ContratoDenominacion = g.Key.ContratoDenominacion,
+                ConsorcioId = g.Key.ConsorcioId,
+                CodigoConsorcio = g.Key.CodigoConsorcio,
+                ConsorcioDenominacion = g.Key.ConsorcioDenominacion,
+                TotalDeuda = g.Sum(x => x.ImportePrimerVencimiento),
+                RegistrosProcesados = g.Count(),
+                FechaVigencia = g.Max(x => x.FechaPrimerVencimiento),
+                EstaVencida = g.Max(x => x.UltimoVencimiento).Date <= ahora
+            });
+
+        if (!string.IsNullOrWhiteSpace(filter.Estado))
+        {
+            var estadoNormalizado = filter.Estado.Trim().ToLower();
+
+            if (estadoNormalizado == "vencida")
+                agrupadoQuery = agrupadoQuery.Where(r => r.EstaVencida);
+            else if (estadoNormalizado == "vigente")
+                agrupadoQuery = agrupadoQuery.Where(r => !r.EstaVencida);
+        }
+
+        return await agrupadoQuery
+            .OrderByDescending(r => r.FechaProcesamiento)
+            .ThenBy(r => r.CodigoContrato)
+            .ThenBy(r => r.CodigoConsorcio)
+            .ToListAsync();
     }
 }
