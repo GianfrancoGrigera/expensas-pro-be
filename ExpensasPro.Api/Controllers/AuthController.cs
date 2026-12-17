@@ -1,6 +1,7 @@
 using ExpensasPro.Api.DTOs.Auth;
 using ExpensasPro.Api.Entities;
 using ExpensasPro.Api.Services;
+using ExpensasPro.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -14,15 +15,18 @@ public class AuthController : ControllerBase
     private readonly UserManager<Usuario> _userManager;
     private readonly RoleManager<Rol> _roleManager;
     private readonly JwtTokenService _jwtTokenService;
+    private readonly IAuthService _authService;
 
     public AuthController(
         UserManager<Usuario> userManager,
         RoleManager<Rol> roleManager,
-        JwtTokenService jwtTokenService)
+        JwtTokenService jwtTokenService,
+        IAuthService authService)
     {
         _userManager = userManager;
         _roleManager = roleManager;
         _jwtTokenService = jwtTokenService;
+        _authService = authService;
     }
     
     [HttpPost("login")]
@@ -90,6 +94,18 @@ public class AuthController : ControllerBase
             Email = nuevoUsuario.Email,
             NombreCompleto = $"{nuevoUsuario.Nombre} {nuevoUsuario.Apellido}".Trim(),
             Roles = roles
+        });
+    }
+    
+    [HttpPost("recuperar-password")]
+    [AllowAnonymous]
+    public async Task<IActionResult> RecuperarPassword([FromBody] RecuperarPasswordRequestDto dto)
+    {
+        await _authService.RecuperarPasswordAsync(dto.Email);
+
+        return Ok(new
+        {
+            message = "Si el correo electrónico ingresado se encuentra registrado y activo, recibirás una contraseña provisoria en tu casilla."
         });
     }
 }
