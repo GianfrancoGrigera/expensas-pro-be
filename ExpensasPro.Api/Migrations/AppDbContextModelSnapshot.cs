@@ -172,6 +172,11 @@ namespace ExpensasPro.Api.Migrations
                     b.Property<int>("CiudadId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
                     b.Property<int>("CondicionIvaId")
                         .HasColumnType("int");
 
@@ -429,7 +434,7 @@ namespace ExpensasPro.Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("CodigoConsorcio")
+                    b.Property<int?>("CodigoConsorcio")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("FechaCambio")
