@@ -235,8 +235,7 @@ namespace ExpensasPro.Api.Migrations
 
                     b.HasIndex("CondicionIvaId");
 
-                    b.HasIndex("UsuarioRepresentanteId")
-                        .IsUnique();
+                    b.HasIndex("UsuarioRepresentanteId");
 
                     b.ToTable("Contratos");
                 });
@@ -789,8 +788,8 @@ namespace ExpensasPro.Api.Migrations
                         .IsRequired();
 
                     b.HasOne("ExpensasPro.Api.Entities.Usuario", "UsuarioRepresentante")
-                        .WithOne()
-                        .HasForeignKey("ExpensasPro.Api.Entities.Contrato", "UsuarioRepresentanteId")
+                        .WithMany()
+                        .HasForeignKey("UsuarioRepresentanteId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

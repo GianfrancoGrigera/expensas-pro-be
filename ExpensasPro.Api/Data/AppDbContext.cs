@@ -23,10 +23,8 @@ public class AppDbContext : IdentityDbContext<Usuario, Rol, int>
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Obligatorio para configurar las tablas de ASP.NET Core Identity
         base.OnModelCreating(modelBuilder);
         
-        // (Opcional) Renombrar tablas de Identity para que sigan el estilo de tu esquema
         modelBuilder.Entity<Usuario>().ToTable("Usuarios");
         modelBuilder.Entity<Rol>().ToTable("Roles");
 
@@ -104,8 +102,8 @@ public class AppDbContext : IdentityDbContext<Usuario, Rol, int>
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasOne(c => c.UsuarioRepresentante)
-                .WithOne()
-                .HasForeignKey<Contrato>(c => c.UsuarioRepresentanteId)
+                .WithMany()
+                .HasForeignKey(c => c.UsuarioRepresentanteId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 

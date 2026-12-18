@@ -1,6 +1,8 @@
 using ExpensasPro.Api.Data;
 using ExpensasPro.Api.DTOs.DatosReferencia;
+using ExpensasPro.Api.Entities;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,10 +14,12 @@ namespace ExpensasPro.Api.Controllers;
 public class DatosReferenciaController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly UserManager<Usuario> _userManager;
 
-    public DatosReferenciaController(AppDbContext context)
+    public DatosReferenciaController(AppDbContext context, UserManager<Usuario> userManager)
     {
         _context = context;
+        _userManager = userManager;
     }
 
     [HttpGet("provincias")]
@@ -71,5 +75,24 @@ public class DatosReferenciaController : ControllerBase
             .ToListAsync();
 
         return Ok(condiciones);
+    }
+    
+    [HttpGet("representantes")]
+    public async Task<ActionResult<IEnumerable<UsuariosRepresentantesDto>>> GetUsuariosRepresentantes()
+    {
+        var usuarios = await _userManager.GetUsersInRoleAsync("Representante");
+
+        var result = usuarios
+            .Where(u => u.Activo)
+            .OrderBy(u => u.Nombre)
+            .ThenBy(u => u.Apellido)
+            .Select(u => new UsuariosRepresentantesDto
+            {
+                Id = u.Id,
+                Nombre = $"{u.Nombre} {u.Apellido}",
+            })
+            .ToList();
+
+        return Ok(result);
     }
 }
