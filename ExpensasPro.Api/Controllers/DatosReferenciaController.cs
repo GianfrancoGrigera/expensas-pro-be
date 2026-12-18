@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ExpensasPro.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/datos-referencia")]
 [Authorize]
 public class DatosReferenciaController : ControllerBase
 {

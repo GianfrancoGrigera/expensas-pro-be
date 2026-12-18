@@ -36,8 +36,6 @@ public class UpdateContratoDto
     public string? Cbu { get; set; }
     [MaxLength(200)]
     public string? DomicilioPuntoPago { get; set; }
-    [MaxLength(20)]
-    public string? CodigoPostalPuntoPago { get; set; }
     
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -61,11 +59,6 @@ public class UpdateContratoDto
                 yield return new ValidationResult(
                     "El domicilio del punto de pago es obligatorio cuando Efectivo está habilitado.",
                     new[] { nameof(DomicilioPuntoPago) });
-
-            if (string.IsNullOrWhiteSpace(CodigoPostalPuntoPago))
-                yield return new ValidationResult(
-                    "El código postal del punto de pago es obligatorio cuando Efectivo está habilitado.",
-                    new[] { nameof(CodigoPostalPuntoPago) });
         }
     }
 }

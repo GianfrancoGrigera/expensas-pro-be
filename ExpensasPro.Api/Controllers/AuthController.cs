@@ -51,7 +51,7 @@ public class AuthController : ControllerBase
             UsuarioId = usuario.Id,
             Email = usuario.Email!,
             NombreCompleto = $"{usuario.Nombre} {usuario.Apellido}".Trim(),
-            Roles = roles
+            Rol = roles.FirstOrDefault()
         });
     }
     
@@ -93,7 +93,7 @@ public class AuthController : ControllerBase
             UsuarioId = nuevoUsuario.Id,
             Email = nuevoUsuario.Email,
             NombreCompleto = $"{nuevoUsuario.Nombre} {nuevoUsuario.Apellido}".Trim(),
-            Roles = roles
+            Rol = roles.FirstOrDefault()
         });
     }
     

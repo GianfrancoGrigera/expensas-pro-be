@@ -59,6 +59,7 @@ builder.Services.AddScoped<IPedidoService, PedidoService>();
 builder.Services.AddScoped<IConsorcioService, ConsorcioService>();
 builder.Services.AddScoped<IGestionService, GestionService>();
 builder.Services.AddScoped<IPublicacionService, PublicacionService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -88,6 +89,19 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+const string AllowAngularDev = "AllowAngularDev";
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(AllowAngularDev, policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
 
 // Ejecutar Seed inicial de Roles y Usuario Admin
@@ -102,6 +116,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors(AllowAngularDev);
 
 app.UseAuthentication();
 app.UseAuthorization();

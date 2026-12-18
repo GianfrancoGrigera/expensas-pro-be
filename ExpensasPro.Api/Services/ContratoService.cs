@@ -236,7 +236,6 @@ public class ContratoService : IContratoService
         // --- Sección 2: Datos de Pagos ---
         var cbuNuevo = dto.MedioPagoTransferencia ? dto.Cbu?.Trim() ?? string.Empty : string.Empty;
         var domicilioPagoNuevo = dto.MedioPagoEfectivo ? dto.DomicilioPuntoPago?.Trim() ?? string.Empty : string.Empty;
-        var cpPagoNuevo = dto.MedioPagoEfectivo ? dto.CodigoPostalPuntoPago?.Trim() ?? string.Empty : string.Empty;
 
         ValidateChange("Datos de Pagos", "Condición de IVA",
             contrato.CondicionIva.Descripcion,
