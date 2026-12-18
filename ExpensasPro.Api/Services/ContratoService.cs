@@ -116,6 +116,9 @@ public class ContratoService : IContratoService
         if (await _context.Contratos.AnyAsync(c => c.Codigo.ToUpper() == codigoNormalizado))
             throw new InvalidOperationException($"Ya existe un contrato registrado con el código '{codigoNormalizado}'.");
         
+        var usuarioId = _currentUser.UsuarioId
+                        ?? throw new UnauthorizedAccessException("No se pudo identificar al usuario autenticado.");
+        
         if (!await _context.Ciudades.AnyAsync(c => c.Id == dto.CiudadId))
             throw new ArgumentException($"La ciudad con ID {dto.CiudadId} no existe.");
 
@@ -144,7 +147,18 @@ public class ContratoService : IContratoService
             MedioPagoTransferencia = dto.MedioPagoTransferencia,
             Cbu = dto.MedioPagoTransferencia ? dto.Cbu?.Trim() ?? string.Empty : string.Empty,
             DomicilioPuntoPago = dto.MedioPagoEfectivo ? dto.DomicilioPuntoPago?.Trim() ?? string.Empty : string.Empty,
-            Activo = true
+            Activo = true,
+            HistorialCambios = new List<HistorialCambiosContrato>()
+            {
+                new HistorialCambiosContrato
+                {
+                    UsuarioId = usuarioId,
+                    FechaCambio = DateTime.Now,
+                    Seccion = "-",
+                    Campo = "Creación",
+                    ValorPrevio = "-"
+                }
+            }
         };
 
         await _context.Contratos.AddAsync(contrato);
