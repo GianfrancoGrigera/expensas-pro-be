@@ -60,6 +60,7 @@ builder.Services.AddScoped<IConsorcioService, ConsorcioService>();
 builder.Services.AddScoped<IGestionService, GestionService>();
 builder.Services.AddScoped<IPublicacionService, PublicacionService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
