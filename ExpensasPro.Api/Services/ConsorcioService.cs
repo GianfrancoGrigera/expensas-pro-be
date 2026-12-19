@@ -46,7 +46,7 @@ public class ConsorcioService : IConsorcioService
         }
         
         return await query
-            .OrderBy(c => c.Denominacion)
+            .OrderBy(c => c.Codigo)
             .Select(c => new ConsorcioResponseDto
             {
                 Id = c.Id,
@@ -254,10 +254,14 @@ public class ConsorcioService : IConsorcioService
         if (consorcio.Pedido.Estado != PedidoEstado.Pendiente)
             throw new InvalidOperationException($"Solo se pueden eliminar consorcios cuyo pedido se encuentre en estado 'Pendiente'. Estado actual del pedido: '{consorcio.Pedido.Estado}'.");
 
-        var tieneDeudaVigente = await _context.Expensas.AnyAsync(e =>
-            e.ContratoId == consorcio.Pedido.ContratoId &&
-            (e.ConsorcioId == consorcio.Id || e.Consorcio.Codigo == consorcio.Codigo) &&
-            e.UltimoVencimiento >= DateTime.Now);
+        var expensas = await _context.Expensas
+            .AsNoTracking()
+            .Where(e =>
+                e.ContratoId == consorcio.Pedido.ContratoId &&
+                e.ConsorcioId == consorcio.Id)
+            .ToListAsync();
+
+        var tieneDeudaVigente = expensas.Any(e => e.UltimoVencimiento >= DateTime.Now);
 
         if (tieneDeudaVigente)
             throw new InvalidOperationException("No se puede eliminar el consorcio porque posee deuda vigente.");

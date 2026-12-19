@@ -26,20 +26,17 @@ public class PedidoService : IPedidoService
             .AsNoTracking()
             .AsQueryable();
         
-        if (filter.ContratoId.HasValue)
-        {
-            query = query.Where(p => p.ContratoId == filter.ContratoId.Value);
-        }
-        
         if (filter.PedidoId.HasValue)
         {
             query = query.Where(p => p.Id == filter.PedidoId.Value);
         }
 
-        if (!string.IsNullOrWhiteSpace(filter.CodigoContrato))
+        if (!string.IsNullOrWhiteSpace(filter.Contrato))
         {
-            var codigoNormalizado = filter.CodigoContrato.Trim().ToLower();
-            query = query.Where(p => p.Contrato.Codigo.ToLower().Contains(codigoNormalizado));
+            var termino = filter.Contrato.Trim().ToLower();
+            query = query.Where(p =>
+                p.Contrato.Codigo.ToLower().Contains(termino) ||
+                p.Contrato.Denominacion.ToLower().Contains(termino));
         }
 
         if (filter.Estado.HasValue)
@@ -204,6 +201,14 @@ public class PedidoService : IPedidoService
 
         if (pedido.Estado != PedidoEstado.Pendiente)
             throw new InvalidOperationException($"Solo se pueden anular pedidos en estado 'Pendiente'. Estado actual: '{pedido.Estado}'.");
+        
+        var contratoTienePedidoActivo = await _context.Pedidos.AnyAsync(p =>
+            p.ContratoId == pedido.ContratoId &&
+            p.Id != pedido.Id &&
+            p.Estado == PedidoEstado.Activo);
+
+        if (!contratoTienePedidoActivo)
+            throw new InvalidOperationException("No se puede anular el pedido porque el contrato no posee ningún pedido en estado 'Activo'.");
 
         var tieneConsorciosConDeuda = await _context.Expensas.AnyAsync(e =>
             e.Consorcio.PedidoId == id &&
