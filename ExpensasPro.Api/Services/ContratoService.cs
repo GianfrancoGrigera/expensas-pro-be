@@ -45,7 +45,7 @@ public class ContratoService : IContratoService
         }
 
         return await query
-            .OrderBy(c => c.Denominacion)
+            .OrderBy(c => c.Codigo)
             .Select(c => new ContratoResponseDto
             {
                 Id = c.Id,
@@ -339,9 +339,12 @@ public class ContratoService : IContratoService
         if (tieneGestionesActivas)
             throw new InvalidOperationException("No se puede desactivar el contrato porque posee gestiones activas.");
 
-        var tieneDeudaVigente = await _context.Expensas.AnyAsync(e =>
-            e.ContratoId == id &&
-            e.UltimoVencimiento >= DateTime.Now);
+        var expensas = await _context.Expensas
+            .AsNoTracking()
+            .Where(e => e.ContratoId == id)
+            .ToListAsync();
+
+        var tieneDeudaVigente = expensas.Any(e => e.UltimoVencimiento >= DateTime.Now);
 
         if (tieneDeudaVigente)
             throw new InvalidOperationException("No se puede desactivar el contrato porque posee deuda vigente.");

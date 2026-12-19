@@ -210,9 +210,12 @@ public class PedidoService : IPedidoService
         if (!contratoTienePedidoActivo)
             throw new InvalidOperationException("No se puede anular el pedido porque el contrato no posee ningún pedido en estado 'Activo'.");
 
-        var tieneConsorciosConDeuda = await _context.Expensas.AnyAsync(e =>
-            e.Consorcio.PedidoId == id &&
-            e.UltimoVencimiento >= DateTime.Now);
+        var expensas = await _context.Expensas
+            .AsNoTracking()
+            .Where(e => e.Consorcio.PedidoId == id)
+            .ToListAsync();
+
+        var tieneConsorciosConDeuda = expensas.Any(e => e.UltimoVencimiento >= DateTime.Now);
 
         if (tieneConsorciosConDeuda)
             throw new InvalidOperationException("No se puede anular el pedido porque posee consorcios con deuda vigente.");
