@@ -1,3 +1,4 @@
+using ClosedXML.Excel;
 using ExpensasPro.Api.Data;
 using ExpensasPro.Api.DTOs.Pedidos;
 using ExpensasPro.Api.Entities;
@@ -295,6 +296,86 @@ public class PedidoService : IPedidoService
         await _context.SaveChangesAsync();
 
         return await GetByIdAsync(nuevoPedido.Id);
+    }
+
+    public async Task<byte[]> ExportConsorcios(int pedidoId, string? search)
+    {
+        var query = _context.Consorcios
+            .AsNoTracking()
+            .Include(c => c.Ciudad)
+            .ThenInclude(ci => ci.Provincia)
+            .Where(c => c.PedidoId == pedidoId);
+        
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(c =>
+                c.Codigo.ToString().Contains(term) ||
+                c.Denominacion.ToLower().Contains(term) ||
+                c.Domicilio.ToLower().Contains(term));
+        }
+        
+        var consorcios = await query
+            .OrderBy(c => c.Codigo)
+            .ToListAsync();
+        
+        using var workbook = new XLWorkbook();
+        var ws = workbook.Worksheets.Add("Consorcios");
+        
+        var headers = new[]
+        {
+            "Código",
+            "CUIT",
+            "Denominación",
+            "Dirección",
+            "Código Postal",
+            "Localidad y Provincia",
+            "CBU",
+            "CUIT de CBU",
+            "Unidades Funcionales"
+        };
+        
+        for (int i = 0; i < headers.Length; i++)
+        {
+            var cell = ws.Cell(1, i + 1);
+            cell.Value = headers[i];
+            cell.Style.Font.Bold = true;
+            cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#E3F2FD");
+            cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        }
+        
+        int row = 2;
+        foreach (var c in consorcios)
+        {
+            var localidadProvincia = c.Ciudad != null
+                ? $"{c.Ciudad.Nombre}{(c.Ciudad.Provincia != null ? ", " + c.Ciudad.Provincia.Nombre : "")}"
+                : string.Empty;
+
+            ws.Cell(row, 1).Value = c.Codigo;
+            ws.Cell(row, 2).Value = c.Cuit ?? string.Empty;
+            ws.Cell(row, 3).Value = c.Denominacion;
+            ws.Cell(row, 4).Value = c.Domicilio;
+            ws.Cell(row, 5).Value = c.Ciudad?.CodigoPostal ?? string.Empty;
+            ws.Cell(row, 6).Value = localidadProvincia;
+            ws.Cell(row, 7).Value = c.Cbu ?? string.Empty;
+            ws.Cell(row, 8).Value = c.CbuCuit ?? string.Empty;
+            ws.Cell(row, 9).Value = c.UnidadesFuncionales?.ToString() ?? string.Empty;
+
+            // Evitar que Excel convierta CUIT o CBU a notación científica
+            ws.Cell(row, 2).Style.NumberFormat.Format = "@";
+            ws.Cell(row, 7).Style.NumberFormat.Format = "@";
+            ws.Cell(row, 8).Style.NumberFormat.Format = "@";
+
+            row++;
+        }
+        
+        ws.Columns().AdjustToContents();
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        var content = stream.ToArray();
+        
+        return content;
     }
     
     public class DeudaVigenteConfirmationException : Exception

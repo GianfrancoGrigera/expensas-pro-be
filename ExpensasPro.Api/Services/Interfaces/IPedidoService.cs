@@ -11,4 +11,5 @@ public interface IPedidoService
     Task<bool> ActivateAsync(int id);
     Task<bool> CancelAsync(int id);
     Task<PedidoResponseDto?> DuplicateAsync(int id, bool confirmarConDeuda = false);
+    Task<byte[]> ExportConsorcios(int pedidoId, string? search);
 }

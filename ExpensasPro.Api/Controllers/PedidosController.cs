@@ -156,5 +156,19 @@ public class PedidosController : ControllerBase
         }
     }
     
+    [HttpGet("{pedidoId:int}/exportar")]
+    [Authorize(Roles = "Admin,Representante")]
+    public async Task<IActionResult> ExportarConsorcios(
+        int pedidoId,
+        [FromQuery] string? search)
+    {
+        var contentFile = await _pedidoService.ExportConsorcios(pedidoId, search);
+
+        return File(
+            contentFile,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            $"Consorcios_Pedido_{pedidoId}.xlsx");
+    }
+    
     // TODO: Descargar Anexo de Pedido
 }

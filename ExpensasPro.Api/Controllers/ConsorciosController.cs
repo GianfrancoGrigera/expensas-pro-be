@@ -117,6 +117,5 @@ public class ConsorciosController : ControllerBase
         }
     }
     
-    // TODO: Descargar listado de Consorcios (Xlsx)
     // TODO: Cargar expensas a Consorcios
 }
