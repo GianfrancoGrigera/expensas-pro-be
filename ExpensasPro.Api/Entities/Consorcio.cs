@@ -6,9 +6,9 @@ public class Consorcio
     public int PedidoId { get; set; }
     public int CondicionIvaId { get; set; }
     public int CiudadId { get; set; }
+    public int Codigo { get; set; }
     public string Denominacion { get; set; } = string.Empty;
     public string Domicilio { get; set; } = string.Empty;
-    public int Codigo { get; set; }
     public int? UnidadesFuncionales { get; set; }
     public string? Cuit { get; set; }
     public bool BarrioPrivado { get; set; }

@@ -31,6 +31,7 @@ public class ConsorcioService : IConsorcioService
             throw new KeyNotFoundException($"No se encontró el pedido con ID {filter.PedidoId}.");
 
         var query = _context.Consorcios
+            .Include(c => c.Ciudad)
             .AsNoTracking()
             .Where(c => c.PedidoId == filter.PedidoId);
         
@@ -62,7 +63,10 @@ public class ConsorcioService : IConsorcioService
                 CiudadNombre = c.Ciudad.Nombre,
                 ProvinciaNombre = c.Ciudad.Provincia.Nombre,
                 CondicionIvaId = c.CondicionIvaId,
-                CondicionIvaDescripcion = c.CondicionIva.Descripcion
+                CondicionIvaDescripcion = c.CondicionIva.Descripcion,
+                UnidadesFuncionales = c.UnidadesFuncionales,
+                BarrioPrivado = c.BarrioPrivado,
+                ProvinciaId = c.Ciudad.ProvinciaId
             })
             .ToListAsync();
     }
@@ -88,7 +92,10 @@ public class ConsorcioService : IConsorcioService
                 CiudadNombre = c.Ciudad.Nombre,
                 ProvinciaNombre = c.Ciudad.Provincia.Nombre,
                 CondicionIvaId = c.CondicionIvaId,
-                CondicionIvaDescripcion = c.CondicionIva.Descripcion
+                CondicionIvaDescripcion = c.CondicionIva.Descripcion,
+                UnidadesFuncionales = c.UnidadesFuncionales,
+                BarrioPrivado = c.BarrioPrivado,
+                ProvinciaId = c.Ciudad.ProvinciaId
             })
             .FirstOrDefaultAsync();
         
@@ -101,7 +108,8 @@ public class ConsorcioService : IConsorcioService
     public async Task<ConsorcioResponseDto> CreateAsync(CreateConsorcioDto dto)
     {
         var pedido = await _context.Pedidos
-                         .Include(x => x.Consorcios)
+                         .Include(p => p.Consorcios)
+                         .Include(p => p.HistorialCambios)
                          .FirstOrDefaultAsync(p => p.Id == dto.PedidoId)
                      ?? throw new ArgumentException($"El pedido con ID {dto.PedidoId} no existe.");
 
@@ -119,9 +127,11 @@ public class ConsorcioService : IConsorcioService
             Codigo = dto.Codigo,
             Denominacion = dto.Denominacion.Trim(),
             Domicilio = dto.Domicilio.Trim(),
-            Cuit = dto.Cuit.Trim(),
-            Cbu = dto.Cbu.Trim(),
-            CbuCuit = dto.CbuCuit.Trim(),
+            UnidadesFuncionales = dto.UnidadesFuncionales,
+            Cuit = dto.Cuit?.Trim(),
+            BarrioPrivado = dto.BarrioPrivado,
+            Cbu = dto.Cbu?.Trim(),
+            CbuCuit = dto.CbuCuit?.Trim(),
             PedidoId = dto.PedidoId,
             CiudadId = dto.CiudadId,
             CondicionIvaId = dto.CondicionIvaId
@@ -194,6 +204,7 @@ public class ConsorcioService : IConsorcioService
         
         RegistrarSiCambio("Denominación", consorcio.Denominacion, dto.Denominacion);
         RegistrarSiCambio("Domicilio", consorcio.Domicilio, dto.Domicilio);
+        RegistrarSiCambio("Unidades Funcionales", $"{consorcio.UnidadesFuncionales}", $"{dto.UnidadesFuncionales}");
         RegistrarSiCambio("Ciudad",
             $"{consorcio.Ciudad.Nombre} ({consorcio.Ciudad.Provincia.Nombre})",
             $"{nuevaCiudad.Nombre} ({nuevaCiudad.Provincia.Nombre})");
@@ -201,12 +212,15 @@ public class ConsorcioService : IConsorcioService
         RegistrarSiCambio("CUIT", consorcio.Cuit, dto.Cuit);
         RegistrarSiCambio("CBU", consorcio.Cbu, dto.Cbu);
         RegistrarSiCambio("CUIT del CBU", consorcio.CbuCuit, dto.CbuCuit);
-
+        RegistrarSiCambio("Barrio Privado", consorcio.BarrioPrivado ? "Sí" : "No", dto.BarrioPrivado ? "Sí" : "No");
+        
         consorcio.Denominacion = dto.Denominacion.Trim();
         consorcio.Domicilio = dto.Domicilio.Trim();
+        consorcio.UnidadesFuncionales = dto.UnidadesFuncionales;
         consorcio.Cuit = dto.Cuit.Trim();
         consorcio.Cbu = dto.Cbu.Trim();
         consorcio.CbuCuit = dto.CbuCuit.Trim();
+        consorcio.BarrioPrivado = dto.BarrioPrivado;
         consorcio.CiudadId = dto.CiudadId;
         consorcio.CondicionIvaId = dto.CondicionIvaId;
         
