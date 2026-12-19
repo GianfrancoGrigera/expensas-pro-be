@@ -162,7 +162,7 @@ public class PedidosController : ControllerBase
         int pedidoId,
         [FromQuery] string? search)
     {
-        var contentFile = await _pedidoService.ExportConsorcios(pedidoId, search);
+        var contentFile = await _pedidoService.ExportConsorciosAsync(pedidoId, search);
 
         return File(
             contentFile,
@@ -170,5 +170,19 @@ public class PedidosController : ControllerBase
             $"Consorcios_Pedido_{pedidoId}.xlsx");
     }
     
-    // TODO: Descargar Anexo de Pedido
+    [HttpGet("{pedidoId:int}/anexo")]
+    [Authorize(Roles = "Admin,Representante,Administrativo")]
+    public async Task<IActionResult> DescargarAnexo(int pedidoId)
+    {
+        try
+        {
+            var contentFile = await _pedidoService.GenerateAnexoAsync(pedidoId);
+
+            return File(contentFile, "application/pdf", $"Anexo_Pedido_{pedidoId}.pdf");
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 }

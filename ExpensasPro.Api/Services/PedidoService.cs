@@ -309,7 +309,7 @@ public class PedidoService : IPedidoService
         return await GetByIdAsync(nuevoPedido.Id);
     }
 
-    public async Task<byte[]> ExportConsorcios(int pedidoId, string? search)
+    public async Task<byte[]> ExportConsorciosAsync(int pedidoId, string? search)
     {
         var query = _context.Consorcios
             .AsNoTracking()
@@ -387,6 +387,27 @@ public class PedidoService : IPedidoService
         var content = stream.ToArray();
         
         return content;
+    }
+
+    public async Task<byte[]> GenerateAnexoAsync(int pedidoId)
+    {
+        var pedido = await _context.Pedidos
+            .AsNoTracking()
+            .Include(p => p.Contrato)
+            .ThenInclude(c => c.Ciudad)
+            .ThenInclude(ci => ci.Provincia)
+            .Include(p => p.Consorcios)
+            .ThenInclude(co => co.Ciudad)
+            .ThenInclude(ci => ci.Provincia)
+            .FirstOrDefaultAsync(p => p.Id == pedidoId);
+
+        if (pedido is null)
+            throw new InvalidOperationException($"No se encontró el pedido con ID {pedidoId}.");
+        
+        var generator = new AnexoPdfGenerator();
+        var pdfBytes = generator.Generar(pedido);
+        
+        return pdfBytes;
     }
     
     public class DeudaVigenteConfirmationException : Exception
