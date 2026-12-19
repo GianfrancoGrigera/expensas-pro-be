@@ -256,18 +256,21 @@ public class PedidoService : IPedidoService
         if (clienteTienePedidoPendiente)
             throw new InvalidOperationException("El contrato ya posee un pedido en estado 'Pendiente'. Debe activarlo o anularlo antes de duplicar otro.");
 
+        var ahora = DateTime.Now;
+        
         if (!confirmarConDeuda)
         {
-            var tieneDeudaVigente = await _context.Expensas.AnyAsync(e =>
-                e.Consorcio.PedidoId == id &&
-                e.UltimoVencimiento >= DateTime.Now);
+            var expensas = await _context.Expensas
+                .AsNoTracking()
+                .Where(e => e.Consorcio.PedidoId == id)
+                .ToListAsync();
+
+            var tieneDeudaVigente = expensas.Any(e => e.UltimoVencimiento >= ahora);
 
             if (tieneDeudaVigente)
                 throw new DeudaVigenteConfirmationException("El pedido seleccionado posee deuda vigente. ¿Desea duplicar el pedido igualmente?");
         }
-
-        var ahora = DateTime.Now;
-
+        
         // 5. Crear el nuevo pedido en estado "Pendiente" clonando los consorcios del pedido origen
         var nuevoPedido = new Pedido
         {
@@ -277,13 +280,16 @@ public class PedidoService : IPedidoService
             FechaAprobacion = null,
             Consorcios = pedidoOrigen.Consorcios.Select(c => new Consorcio
             {
+                Codigo = c.Codigo,
                 Denominacion = c.Denominacion,
                 Domicilio = c.Domicilio,
+                UnidadesFuncionales = c.UnidadesFuncionales,
                 Cuit = c.Cuit,
                 Cbu = c.Cbu,
                 CbuCuit = c.CbuCuit,
                 CiudadId = c.CiudadId,
-                CondicionIvaId = c.CondicionIvaId
+                CondicionIvaId = c.CondicionIvaId,
+                BarrioPrivado = c.BarrioPrivado
             }).ToList(),
             HistorialCambios = new List<HistorialCambiosPedido>
             {
