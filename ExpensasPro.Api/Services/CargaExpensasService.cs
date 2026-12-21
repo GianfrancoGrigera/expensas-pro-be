@@ -283,6 +283,8 @@ public class CargaExpensasService : ICargaExpensasService
         
         var contrato = await _context.Contratos.FirstOrDefaultAsync(c => c.Id == expensas[0].ContratoId)
                        ?? throw new InvalidOperationException("No se encontró el contrato asociado.");
+        
+        var consorcio = expensas[0].Consorcio;
 
         var boletasData = new List<BoletaPdfData>();
 
@@ -320,11 +322,19 @@ public class CargaExpensasService : ICargaExpensasService
         {
             var consolidadoBytes = BoletaPdfGenerator.GenerarConsolidado(boletasData);
 
+            var emailTemplate = EmailTemplates.BoletasAdministrador(
+                contrato.Denominacion.ToUpper(),
+                consorcio.Denominacion,
+                expensas[0].Periodo,
+                archivoPublicacion.Nombre,
+                expensas.Count()
+            );
+                
             await _emailService.SendAsync(new EmailMessage
             {
                 To = new List<string> { contrato.EmailAdministrador },
                 Subject = $"Boletas consolidadas - {archivoPublicacion.Nombre}",
-                Body = $"<p>Se adjunta el archivo PDF consolidado con las <strong>{boletasData.Count}</strong> boletas generadas.</p>",
+                Body = emailTemplate,
                 IsHtml = true,
                 Attachments = new List<EmailAttachment>
                 {
@@ -382,13 +392,27 @@ public class CargaExpensasService : ICargaExpensasService
                 continue;
 
             var pdfBytes = BoletaPdfGenerator.GenerarBoletaIndividual(pdfData);
-
+            
+            var emailTemplate = EmailTemplates.BoletaUsuario(
+                exp.NombreUsuarioFinal,
+                exp.Consorcio.Denominacion,
+                exp.Periodo,
+                exp.Ubicacion,
+                exp.CodigoUnidadFuncional.ToString("D5"),
+                exp.CodigoPago,
+                $"Boleta_{exp.CodigoUnidadFuncional:00000}.pdf",
+                exp.FechaPrimerVencimiento,
+                exp.ImportePrimerVencimiento,
+                exp.FechaSegundoVencimiento,
+                exp.ImporteSegundoVencimiento
+            );
+                
             await _emailService.SendAsync(new EmailMessage
             {
                 To = new List<string> { exp.EmailUsuarioFinal },
                 Subject = $"Boleta de Expensas - Unidad {exp.CodigoUnidadFuncional:00000}" +
                           (string.IsNullOrWhiteSpace(exp.Periodo) ? "" : $" ({exp.Periodo})"),
-                Body = $"<p>Hola <strong>{exp.NombreUsuarioFinal}</strong>, adjuntamos tu boleta de expensas correspondiente a la unidad <strong>{exp.CodigoUnidadFuncional:00000}</strong>.</p>",
+                Body = emailTemplate,
                 IsHtml = true,
                 Attachments = new List<EmailAttachment>
                 {
@@ -434,12 +458,16 @@ public class CargaExpensasService : ICargaExpensasService
         
         if (destinatarios.Count > 0)
         {
-            var listaHtml = string.Join("", errores.Select(e => $"<li>{System.Net.WebUtility.HtmlEncode(e)}</li>"));
+            var emailTemplate = EmailTemplates.ErroresProcesamientoArchivo(
+                archivo.FileName,
+                errores
+            );
+                
             await _emailService.SendAsync(new EmailMessage
             {
                 To = destinatarios.Distinct().ToList(),
                 Subject = $"Errores en carga de expensas - {archivo.FileName}",
-                Body = $"<p>Se detectaron errores al procesar el archivo <strong>{System.Net.WebUtility.HtmlEncode(archivo.FileName)}</strong>:</p><ul>{listaHtml}</ul>",
+                Body = emailTemplate,
                 IsHtml = true,
                 Attachments = attachments
             });
