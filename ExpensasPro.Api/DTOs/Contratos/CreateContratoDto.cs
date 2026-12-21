@@ -5,8 +5,8 @@ namespace ExpensasPro.Api.DTOs.Contratos;
 public class CreateContratoDto : IValidatableObject
 {
     // --- Sección 1: Datos Generales ---
-    [Required, MaxLength(50)]
-    public string Codigo { get; set; } = string.Empty;
+    [Required]
+    public int Codigo { get; set; }
     [Required, MaxLength(300)]
     public string Denominacion { get; set; } = string.Empty;
     [Required, MaxLength(200)]

@@ -205,7 +205,7 @@ public class PublicacionService : IPublicacionService
         if (!string.IsNullOrWhiteSpace(filter.CodigoContrato))
         {
             var codContrato = filter.CodigoContrato.Trim().ToLower();
-            query = query.Where(e => e.Contrato.Codigo.ToLower().Contains(codContrato));
+            query = query.Where(e => e.Contrato.Codigo.ToString().ToLower().Contains(codContrato));
         }
 
         if (!string.IsNullOrWhiteSpace(filter.CodigoConsorcio))

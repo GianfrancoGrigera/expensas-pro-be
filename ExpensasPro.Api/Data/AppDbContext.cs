@@ -14,9 +14,7 @@ public class AppDbContext : IdentityDbContext<Usuario, Rol, int>
     public DbSet<Consorcio> Consorcios => Set<Consorcio>();
     public DbSet<Contrato> Contratos => Set<Contrato>();
     public DbSet<Expensa> Expensas => Set<Expensa>();
-    public DbSet<Gestion> Gestiones => Set<Gestion>();
     public DbSet<HistorialCambiosContrato> HistorialCambiosContratos => Set<HistorialCambiosContrato>();
-    public DbSet<HistorialCambiosGestion> HistorialCambiosGestiones => Set<HistorialCambiosGestion>();
     public DbSet<HistorialCambiosPedido> HistorialCambiosPedidos => Set<HistorialCambiosPedido>();
     public DbSet<Pedido> Pedidos => Set<Pedido>();
     public DbSet<Provincia> Provincias => Set<Provincia>();
@@ -123,19 +121,6 @@ public class AppDbContext : IdentityDbContext<Usuario, Rol, int>
                 .OnDelete(DeleteBehavior.Cascade);
         });
         
-        modelBuilder.Entity<Gestion>(entity =>
-        {
-            entity.HasOne(x => x.Contrato)
-                .WithMany()
-                .HasForeignKey(x => x.ContratoId)
-                .IsRequired();
-            
-            entity.HasOne(x => x.Usuario)
-                .WithMany()
-                .HasForeignKey(x => x.UsuarioReponsableId)
-                .IsRequired();
-        });
-        
         modelBuilder.Entity<HistorialCambiosContrato>(entity =>
         {
             entity.Property(e => e.Seccion).HasMaxLength(50);
@@ -145,19 +130,6 @@ public class AppDbContext : IdentityDbContext<Usuario, Rol, int>
             entity.HasOne(h => h.Contrato)
                 .WithMany(c => c.HistorialCambios)
                 .HasForeignKey(h => h.ContratoId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne(h => h.Usuario)
-                .WithMany()
-                .HasForeignKey(h => h.UsuarioId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-        
-        modelBuilder.Entity<HistorialCambiosGestion>(entity =>
-        {
-            entity.HasOne(h => h.Gestion)
-                .WithMany(g => g.HistorialCambios)
-                .HasForeignKey(h => h.GestionId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasOne(h => h.Usuario)

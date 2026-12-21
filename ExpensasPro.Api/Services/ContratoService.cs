@@ -31,7 +31,7 @@ public class ContratoService : IContratoService
 
             query = query.Where(c =>
                 c.Denominacion.ToLower().Contains(termino) ||
-                c.Codigo.ToLower().Contains(termino));
+                c.Codigo.ToString().ToLower().Contains(termino));
         }
 
         if (filter.Activo.HasValue)
@@ -111,10 +111,8 @@ public class ContratoService : IContratoService
     
     public async Task<ContratoResponseDto> CreateAsync(CreateContratoDto dto)
     {
-        var codigoNormalizado = dto.Codigo.Trim().ToUpper();
-        
-        if (await _context.Contratos.AnyAsync(c => c.Codigo.ToUpper() == codigoNormalizado))
-            throw new InvalidOperationException($"Ya existe un contrato registrado con el código '{codigoNormalizado}'.");
+        if (await _context.Contratos.AnyAsync(c => c.Codigo == dto.Codigo))
+            throw new InvalidOperationException($"Ya existe un contrato registrado con el código '{dto.Codigo}'.");
         
         var usuarioId = _currentUser.UsuarioId
                         ?? throw new UnauthorizedAccessException("No se pudo identificar al usuario autenticado.");
@@ -131,7 +129,7 @@ public class ContratoService : IContratoService
         // 3. Instanciar el Contrato junto con su Pedido inicial en estado "Pendiente"
         var contrato = new Contrato
         {
-            Codigo = codigoNormalizado,
+            Codigo = dto.Codigo,
             Denominacion = dto.Denominacion.Trim(),
             Domicilio = dto.Domicilio.Trim(),
             CiudadId = dto.CiudadId,
@@ -314,10 +312,9 @@ public class ContratoService : IContratoService
             .ToListAsync();
     }
     
-    public async Task<bool> ValidateCodigoAsync(string codigo)
+    public async Task<bool> ValidateCodigoAsync(int codigo)
     {
-        var codigoNormalizado = codigo.Trim().ToUpper();
-        return await _context.Contratos.AnyAsync(c => c.Codigo.ToUpper() == codigoNormalizado);
+        return await _context.Contratos.AnyAsync(c => c.Codigo == codigo);
     }
     
     public async Task<bool> DeactivateAsync(int id)
@@ -331,13 +328,6 @@ public class ContratoService : IContratoService
 
         if (!contrato.Activo)
             throw new InvalidOperationException("El contrato ya se encuentra desactivado.");
-
-        var tieneGestionesActivas = await _context.Gestiones.AnyAsync(g =>
-            g.ContratoId == id &&
-            g.Estado != GestionEstado.Cerrada);
-
-        if (tieneGestionesActivas)
-            throw new InvalidOperationException("No se puede desactivar el contrato porque posee gestiones activas.");
 
         var expensas = await _context.Expensas
             .AsNoTracking()

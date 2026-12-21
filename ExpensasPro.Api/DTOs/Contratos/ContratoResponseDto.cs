@@ -3,7 +3,7 @@ namespace ExpensasPro.Api.DTOs.Contratos;
 public class ContratoResponseDto
 {
     public int Id { get; set; }
-    public string Codigo { get; set; } = string.Empty;
+    public int Codigo { get; set; }
     public string Denominacion { get; set; } = string.Empty;
     public string Domicilio { get; set; } = string.Empty;
     public string? Telefono { get; set; } = string.Empty;

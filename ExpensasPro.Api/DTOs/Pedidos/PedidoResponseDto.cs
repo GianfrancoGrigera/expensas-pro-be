@@ -6,7 +6,7 @@ public class PedidoResponseDto
 {
     public int Id { get; set; }
     public int ContratoId { get; set; }
-    public string ContratoCodigo { get; set; } = string.Empty;
+    public int ContratoCodigo { get; set; }
     public string ContratoDenominacion { get; set; } = string.Empty;
     public PedidoEstado Estado { get; set; } = PedidoEstado.Pendiente;
     public DateTime FechaCreacion { get; set; }

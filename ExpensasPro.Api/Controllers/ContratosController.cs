@@ -101,7 +101,7 @@ public class ContratosController : ControllerBase
     
     [HttpGet("validar-codigo/{codigo}")]
     [Authorize(Roles = "Admin,Representante")]
-    public async Task<ActionResult<bool>> ValidarCodigo(string codigo)
+    public async Task<ActionResult<bool>> ValidarCodigo(int codigo)
     {
         var existe = await _contratoService.ValidateCodigoAsync(codigo);
         return Ok(new { existe });

@@ -3,7 +3,7 @@ namespace ExpensasPro.Api.Entities;
 public class Contrato
 {
     public int Id { get; set; }
-    public string Codigo { get; set; } = String.Empty;
+    public int Codigo { get; set; }
     public int UsuarioRepresentanteId { get; set; }
     public int CiudadId { get; set; }
     public int CondicionIvaId { get; set; }

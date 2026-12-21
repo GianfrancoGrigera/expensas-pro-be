@@ -9,7 +9,7 @@ public interface IContratoService
     Task<ContratoResponseDto> CreateAsync(CreateContratoDto dto);
     Task<ContratoResponseDto?> UpdateAsync(int id, UpdateContratoDto dto);
     Task<IEnumerable<HistorialContratoDto>> GetHistoricalAsync(int contratoId);
-    Task<bool> ValidateCodigoAsync(string codigo);
+    Task<bool> ValidateCodigoAsync(int codigo);
     Task<bool> DeactivateAsync(int id);
     Task<bool> ActivateAsync(int id);
 }

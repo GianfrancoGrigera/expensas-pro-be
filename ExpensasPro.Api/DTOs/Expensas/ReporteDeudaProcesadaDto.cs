@@ -5,7 +5,7 @@ public class ReporteDeudaProcesadaDto
     public int ArchivoPublicacionId { get; set; }
     public DateTime FechaProcesamiento { get; set; }
     public int ContratoId { get; set; }
-    public string CodigoContrato { get; set; } = string.Empty;
+    public int CodigoContrato { get; set; }
     public string ContratoDenominacion { get; set; } = string.Empty;
     public int ConsorcioId { get; set; }
     public int CodigoConsorcio { get; set; }

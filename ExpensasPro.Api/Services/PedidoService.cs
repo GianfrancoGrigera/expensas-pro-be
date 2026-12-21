@@ -35,7 +35,7 @@ public class PedidoService : IPedidoService
         {
             var termino = filter.Contrato.Trim().ToLower();
             query = query.Where(p =>
-                p.Contrato.Codigo.ToLower().Contains(termino) ||
+                p.Contrato.Codigo.ToString().ToLower().Contains(termino) ||
                 p.Contrato.Denominacion.ToLower().Contains(termino));
         }
 

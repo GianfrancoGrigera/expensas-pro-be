@@ -53,7 +53,7 @@ public class AnexoPdfGenerator
 
                         // Fila 3
                         AddDataCell(table, "NRO. DE C.U.I.T.:", FormatearCuit(contrato.Cuit));
-                        AddDataCell(table, "CODIGO CONTRATO:", contrato.Codigo);
+                        AddDataCell(table, "CODIGO CONTRATO:", contrato.Codigo.ToString("D4"));
                         AddDataCell(table, "PEDIDO NRO.:", pedido.Id.ToString("D6"));
                     });
 
@@ -61,7 +61,7 @@ public class AnexoPdfGenerator
                     {
                         text.Span("Detalle de consorcios y CBU asociados al contrato ")
                             .FontSize(8);
-                        text.Span(contrato.Codigo).Bold().FontSize(8);
+                        text.Span(contrato.Codigo.ToString("D4")).Bold().FontSize(8);
                         text.Span(" para el pedido N° ").FontSize(8);
                         text.Span(pedido.Id.ToString("D6")).Bold().FontSize(8);
                         text.Span(":").FontSize(8);

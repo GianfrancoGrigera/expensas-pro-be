@@ -1,4 +1,5 @@
 using ExpensasPro.Api.DTOs.Consorcios;
+using ExpensasPro.Api.DTOs.Expensas;
 using ExpensasPro.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,10 +12,12 @@ namespace ExpensasPro.Api.Controllers;
 public class ConsorciosController : ControllerBase
 {
     private readonly IConsorcioService _consorcioService;
+    private readonly ICargaExpensasService _cargaExpensasService;
 
-    public ConsorciosController(IConsorcioService consorcioService)
+    public ConsorciosController(IConsorcioService consorcioService, ICargaExpensasService cargaExpensasService)
     {
         _consorcioService = consorcioService;
+        _cargaExpensasService = cargaExpensasService;
     }
 
     [HttpGet]
@@ -117,5 +120,29 @@ public class ConsorciosController : ControllerBase
         }
     }
     
-    // TODO: Cargar expensas a Consorcios
+    [HttpPost("{consorcioId:int}/cargar")]
+    [RequestSizeLimit(10_000_000)]
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> Cargar(
+        int consorcioId,
+        [FromForm] CargarExpensasFormDto form)
+    {
+        var result = await _cargaExpensasService.ProcesarAsync(consorcioId, form.Archivo,
+            form.EsConvenioCuotas);
+        return result.Exito ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpPost("{archivoPublicacionId:int}/enviar-boletas")]
+    public async Task<IActionResult> EnviarBoletas(int archivoPublicacionId)
+    {
+        try
+        {
+            await _cargaExpensasService.EnviarBoletasAsync(archivoPublicacionId);
+            return Ok(new { message = "Boletas enviadas correctamente a los propietarios." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 }
