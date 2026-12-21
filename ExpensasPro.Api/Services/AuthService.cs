@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using ExpensasPro.Api.Data;
 using ExpensasPro.Api.Entities;
+using ExpensasPro.Api.Services.Email;
+using ExpensasPro.Api.Services.Email.Interfaces;
 using ExpensasPro.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -11,11 +13,13 @@ public class AuthService : IAuthService
 {
     private readonly AppDbContext _context;
     private readonly UserManager<Usuario> _userManager;
+    private readonly IEmailService _emailService;
     
-    public AuthService(AppDbContext context, UserManager<Usuario> userManager)
+    public AuthService(AppDbContext context, UserManager<Usuario> userManager, IEmailService emailService)
     {
         _context = context;
         _userManager = userManager;
+        _emailService = emailService;
     }
     
     public async Task RecuperarPasswordAsync(string email)
@@ -37,13 +41,20 @@ public class AuthService : IAuthService
             var errores = string.Join(", ", result.Errors.Select(e => e.Description));
             throw new InvalidOperationException($"No se pudo restablecer la contraseña: {errores}");
         }
+        
+        var emailTemplate = EmailTemplates.RecuperarPassword(
+            usuario: usuario.Email,
+            nombreCompleto: $"{usuario.Nombre} {usuario.Apellido}",
+            passwordGenerada: passwordProvisoria
+        );
 
-        // TODO: Enviar email con clave
-        // var nombreCompleto = $"{usuario.Nombre} {usuario.Apellido}".Trim();
-        // await _emailService.SendPasswordProvisoriaAsync(
-        //     usuario.Email!,
-        //     nombreCompleto,
-        //     passwordProvisoria);
+        await _emailService.SendAsync(new EmailMessage
+        {
+            To = new List<string> { usuario.Email },
+            Subject = "Solicitud de recuperación de contraseña",
+            Body = emailTemplate,
+            IsHtml = true
+        });
     }
     private static string GenerarPasswordProvisoria(int longitud)
     {

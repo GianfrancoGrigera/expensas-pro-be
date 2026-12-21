@@ -2,6 +2,9 @@ using System.Text;
 using ExpensasPro.Api.Data;
 using ExpensasPro.Api.Entities;
 using ExpensasPro.Api.Services;
+using ExpensasPro.Api.Services.Email;
+using ExpensasPro.Api.Services.Email.Interfaces;
+using ExpensasPro.Api.Services.Email.Providers;
 using ExpensasPro.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -63,6 +66,13 @@ builder.Services.AddScoped<IConsorcioService, ConsorcioService>();
 builder.Services.AddScoped<IGestionService, GestionService>();
 builder.Services.AddScoped<IPublicacionService, PublicacionService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+builder.Services.Configure<EmailSettings>(
+    builder.Configuration.GetSection(EmailSettings.SectionName));
+
+builder.Services.AddScoped<IEmailProvider, GmailEmailProvider>();
+builder.Services.AddScoped<IEmailProvider, BrevoEmailProvider>();
+builder.Services.AddScoped<IEmailProviderFactory, EmailProviderFactory>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 
 builder.Services.AddControllers();

@@ -1,5 +1,7 @@
 using ExpensasPro.Api.DTOs.Usuarios;
 using ExpensasPro.Api.Entities;
+using ExpensasPro.Api.Services.Email;
+using ExpensasPro.Api.Services.Email.Interfaces;
 using ExpensasPro.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -16,15 +18,18 @@ public class UsuariosController : ControllerBase
     private readonly UserManager<Usuario> _userManager;
     private readonly RoleManager<Rol> _roleManager; // O IdentityRole si usás string
     private readonly IEmailService _emailService;
+    private readonly IConfiguration _configuration;
 
     public UsuariosController(
         UserManager<Usuario> userManager,
         RoleManager<Rol> roleManager,
-        IEmailService emailService)
+        IEmailService emailService,
+        IConfiguration configuration)
     {
         _userManager = userManager;
         _roleManager = roleManager;
         _emailService = emailService;
+        _configuration = configuration;
     }
 
     [HttpGet]
@@ -120,7 +125,7 @@ public class UsuariosController : ControllerBase
             Nombre = dto.Nombre.Trim(),
             Apellido = dto.Apellido.Trim(),
             Email = emailNormalizado,
-            UserName = emailNormalizado, // Email se usa también como UserName
+            UserName = emailNormalizado,
             EmailConfirmed = true,
             Activo = true
         };
@@ -143,12 +148,20 @@ public class UsuariosController : ControllerBase
             });
         }
 
-        // Envío de email con credenciales de acceso
-        await _emailService.SendCredentialsAsync(
-            usuario.Email,
-            $"{usuario.Nombre} {usuario.Apellido}",
-            usuario.Email,
-            dto.Password);
+        var emailTemplate = EmailTemplates.Bienvenida(
+            nombre: $"{usuario.Nombre} {usuario.Apellido}",
+            email: usuario.Email,
+            passwordTemporal: dto.Password,
+            loginUrl: $"{_configuration["WebUrl"]}/login"
+        );
+
+        await _emailService.SendAsync(new EmailMessage
+        {
+            To = new List<string> { usuario.Email },
+            Subject = "Bienvenido a ExpensasPro - Tus credenciales de acceso",
+            Body = emailTemplate,
+            IsHtml = true
+        });
 
         return CreatedAtAction(nameof(GetById), new { id = usuario.Id }, new UsuarioResponseDto
         {
