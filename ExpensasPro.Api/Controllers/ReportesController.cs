@@ -7,7 +7,7 @@ namespace ExpensasPro.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Admin,Representante")]
+[Authorize(Roles = "Admin,Administrativo")]
 public class ReportesController : ControllerBase
 {
     private readonly IReportService _reportService;

@@ -123,6 +123,7 @@ public class ConsorciosController : ControllerBase
     [HttpPost("{consorcioId:int}/cargar")]
     [RequestSizeLimit(10_000_000)]
     [Consumes("multipart/form-data")]
+    [Authorize(Roles = "Admin,Administrativo")]
     public async Task<IActionResult> Cargar(
         int consorcioId,
         [FromForm] CargarExpensasFormDto form)

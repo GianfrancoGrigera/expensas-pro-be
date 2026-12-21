@@ -70,9 +70,6 @@ public class PedidoService : IPedidoService
 
         if (pedido is null) return null;
 
-        if (!_currentUser.IsAdmin)
-            throw new UnauthorizedAccessException("No tienes permiso para acceder a este pedido.");
-
         return new PedidoResponseDto
         {
             Id = pedido.Id,
