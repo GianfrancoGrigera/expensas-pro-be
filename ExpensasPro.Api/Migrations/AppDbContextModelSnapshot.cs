@@ -172,10 +172,9 @@ namespace ExpensasPro.Api.Migrations
                     b.Property<int>("CiudadId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Codigo")
-                        .IsRequired()
+                    b.Property<int>("Codigo")
                         .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasColumnType("int");
 
                     b.Property<int>("CondicionIvaId")
                         .HasColumnType("int");
@@ -314,47 +313,6 @@ namespace ExpensasPro.Api.Migrations
                     b.ToTable("Expensas");
                 });
 
-            modelBuilder.Entity("ExpensasPro.Api.Entities.Gestion", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("ContratoId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Estado")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("FechaActualizacion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("FechaCreacion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("FechaProgramada")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("TipoAsunto")
-                        .HasColumnType("int");
-
-                    b.Property<int>("TipoGestion")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UsuarioReponsableId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ContratoId");
-
-                    b.HasIndex("UsuarioReponsableId");
-
-                    b.ToTable("Gestiones");
-                });
-
             modelBuilder.Entity("ExpensasPro.Api.Entities.HistorialCambiosContrato", b =>
                 {
                     b.Property<int>("Id")
@@ -393,36 +351,6 @@ namespace ExpensasPro.Api.Migrations
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("HistorialCambiosContratos");
-                });
-
-            modelBuilder.Entity("ExpensasPro.Api.Entities.HistorialCambiosGestion", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Comentario")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("FechaCambio")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("GestionId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UsuarioId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("GestionId");
-
-                    b.HasIndex("UsuarioId");
-
-                    b.ToTable("HistorialCambiosGestiones");
                 });
 
             modelBuilder.Entity("ExpensasPro.Api.Entities.HistorialCambiosPedido", b =>
@@ -827,25 +755,6 @@ namespace ExpensasPro.Api.Migrations
                     b.Navigation("Contrato");
                 });
 
-            modelBuilder.Entity("ExpensasPro.Api.Entities.Gestion", b =>
-                {
-                    b.HasOne("ExpensasPro.Api.Entities.Contrato", "Contrato")
-                        .WithMany()
-                        .HasForeignKey("ContratoId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("ExpensasPro.Api.Entities.Usuario", "Usuario")
-                        .WithMany()
-                        .HasForeignKey("UsuarioReponsableId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Contrato");
-
-                    b.Navigation("Usuario");
-                });
-
             modelBuilder.Entity("ExpensasPro.Api.Entities.HistorialCambiosContrato", b =>
                 {
                     b.HasOne("ExpensasPro.Api.Entities.Contrato", "Contrato")
@@ -861,25 +770,6 @@ namespace ExpensasPro.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Contrato");
-
-                    b.Navigation("Usuario");
-                });
-
-            modelBuilder.Entity("ExpensasPro.Api.Entities.HistorialCambiosGestion", b =>
-                {
-                    b.HasOne("ExpensasPro.Api.Entities.Gestion", "Gestion")
-                        .WithMany("HistorialCambios")
-                        .HasForeignKey("GestionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("ExpensasPro.Api.Entities.Usuario", "Usuario")
-                        .WithMany()
-                        .HasForeignKey("UsuarioId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Gestion");
 
                     b.Navigation("Usuario");
                 });
@@ -971,11 +861,6 @@ namespace ExpensasPro.Api.Migrations
                 });
 
             modelBuilder.Entity("ExpensasPro.Api.Entities.Contrato", b =>
-                {
-                    b.Navigation("HistorialCambios");
-                });
-
-            modelBuilder.Entity("ExpensasPro.Api.Entities.Gestion", b =>
                 {
                     b.Navigation("HistorialCambios");
                 });
