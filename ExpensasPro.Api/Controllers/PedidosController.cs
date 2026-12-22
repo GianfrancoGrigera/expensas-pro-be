@@ -1,6 +1,6 @@
-using ExpensasPro.Api.DTOs.Pedidos;
-using ExpensasPro.Api.Services;
-using ExpensasPro.Api.Services.Interfaces;
+using ExpensasPro.Services.DTOs.Pedidos;
+using ExpensasPro.Services.Services;
+using ExpensasPro.Services.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

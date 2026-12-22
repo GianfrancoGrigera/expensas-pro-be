@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+      <ProjectReference Include="..\ExpensasPro.Data\ExpensasPro.Data.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="ClosedXML" Version="0.105.1" />
+      <PackageReference Include="ExcelDataReader" Version="3.9.0" />
+      <PackageReference Include="ExcelDataReader.DataSet" Version="3.9.0" />
+      <PackageReference Include="MailKit" Version="5.1.1" />
+      <PackageReference Include="QuestPDF" Version="2026.9.2" />
+      <PackageReference Include="System.Text.Encoding.CodePages" Version="10.0.16" />
+    </ItemGroup>
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+</Project>

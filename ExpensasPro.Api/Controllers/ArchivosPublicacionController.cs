@@ -1,5 +1,5 @@
-using ExpensasPro.Api.DTOs.ArchivosPublicacion;
-using ExpensasPro.Api.Services.Interfaces;
+using ExpensasPro.Services.DTOs.ArchivosPublicacion;
+using ExpensasPro.Services.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

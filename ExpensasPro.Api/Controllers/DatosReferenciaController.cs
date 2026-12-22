@@ -1,6 +1,6 @@
-using ExpensasPro.Api.Data;
-using ExpensasPro.Api.DTOs.DatosReferencia;
-using ExpensasPro.Api.Entities;
+using ExpensasPro.Data.Data;
+using ExpensasPro.Data.Entities;
+using ExpensasPro.Services.DTOs.DatosReferencia;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

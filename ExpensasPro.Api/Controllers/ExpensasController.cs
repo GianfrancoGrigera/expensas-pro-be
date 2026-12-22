@@ -1,5 +1,5 @@
-using ExpensasPro.Api.DTOs.Expensas;
-using ExpensasPro.Api.Services.Interfaces;
+using ExpensasPro.Services.DTOs.Expensas;
+using ExpensasPro.Services.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

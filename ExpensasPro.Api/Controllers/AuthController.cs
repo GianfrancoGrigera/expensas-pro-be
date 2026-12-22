@@ -1,7 +1,7 @@
-using ExpensasPro.Api.DTOs.Auth;
-using ExpensasPro.Api.Entities;
-using ExpensasPro.Api.Services;
-using ExpensasPro.Api.Services.Interfaces;
+using ExpensasPro.Data.Entities;
+using ExpensasPro.Services.DTOs.Auth;
+using ExpensasPro.Services.Services;
+using ExpensasPro.Services.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

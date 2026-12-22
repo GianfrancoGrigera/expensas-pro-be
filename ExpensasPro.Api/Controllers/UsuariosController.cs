@@ -1,8 +1,7 @@
-using ExpensasPro.Api.DTOs.Usuarios;
-using ExpensasPro.Api.Entities;
-using ExpensasPro.Api.Services.Email;
-using ExpensasPro.Api.Services.Email.Interfaces;
-using ExpensasPro.Api.Services.Interfaces;
+using ExpensasPro.Data.Entities;
+using ExpensasPro.Services.DTOs.Usuarios;
+using ExpensasPro.Services.Services.Email;
+using ExpensasPro.Services.Services.Email.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
