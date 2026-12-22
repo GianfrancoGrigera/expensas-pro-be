@@ -130,7 +130,6 @@ public class ProcesarExpensasTests
     private static IFormFile CrearArchivoCrudo(string nombreArchivo, byte[] contenido)
         => new FormFile(new MemoryStream(contenido), 0, contenido.Length, "archivo", nombreArchivo);
 
-    // TODO: Reemplazá TuExpensaService y las interfaces por los nombres reales de tu constructor
     private static CargaExpensasService CrearSut(AppDbContext ctx, int? usuarioId = 1)
     {
         var currentUserMock = new Mock<ICurrentUserService>();
