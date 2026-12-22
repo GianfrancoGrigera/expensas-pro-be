@@ -6,13 +6,11 @@ namespace ExpensasPro.Services.Services.Pdf;
 
 public class BoletaPdfData
 {
-    // Administración / Contrato
     public string AdministracionNombre { get; set; } = string.Empty;
     public string AdministracionDomicilio { get; set; } = string.Empty;
     public string AdministracionTelefono { get; set; } = string.Empty;
     public string AdministracionEmail { get; set; } = string.Empty;
 
-    // Consorcio y Expensa
     public string ConsorcioNombre { get; set; } = string.Empty;
     public string ConsorcioDomicilio { get; set; } = string.Empty;
     public string Propietario { get; set; } = string.Empty;
@@ -21,13 +19,11 @@ public class BoletaPdfData
     public string? Periodo { get; set; }
     public string CodigoDePago { get; set; } = string.Empty;
 
-    // Vencimientos e importes
     public DateTime FechaPrimerVto { get; set; }
     public decimal SaldoPrimerVto { get; set; }
     public DateTime? FechaSegundoVto { get; set; }
     public decimal? SaldoSegundoVto { get; set; }
 
-    // Medios de pago condicionales
     public bool EfectivoActivo { get; set; }
     public string? DomicilioPuntoPago { get; set; }
 

@@ -31,7 +31,6 @@ public class AnexoPdfGenerator
                        .FontSize(12)
                        .Bold();
 
-                    // Grilla de 3 columnas con los datos del Contrato y Pedido
                     col.Item().Border(1).BorderColor(Colors.Black).Table(table =>
                     {
                         table.ColumnsDefinition(columns =>
@@ -41,17 +40,14 @@ public class AnexoPdfGenerator
                             columns.RelativeColumn(0.9f);
                         });
 
-                        // Fila 1
                         AddDataCell(table, "ENTIDAD:", contrato.Denominacion);
                         AddDataCell(table, "DOMICILIO:", contrato.Domicilio);
                         AddDataCell(table, "LOCALIDAD:", ciudadContrato?.Nombre ?? "-");
 
-                        // Fila 2
                         AddDataCell(table, "TELEFONOS:", contrato.Telefono);
                         AddDataCell(table, "PROVINCIA:", ciudadContrato?.Provincia?.Nombre ?? "-");
                         AddDataCell(table, "COD. POSTAL:", contrato.Ciudad.CodigoPostal);
 
-                        // Fila 3
                         AddDataCell(table, "NRO. DE C.U.I.T.:", FormatearCuit(contrato.Cuit));
                         AddDataCell(table, "CODIGO CONTRATO:", contrato.Codigo.ToString("D4"));
                         AddDataCell(table, "PEDIDO NRO.:", pedido.Id.ToString("D6"));

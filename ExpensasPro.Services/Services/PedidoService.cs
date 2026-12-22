@@ -153,7 +153,6 @@ public class PedidoService : IPedidoService
         var ahora = DateTime.Now;
         var estadoPrevio = pedido.Estado;
 
-        // Si el contrato ya tiene otro pedido en estado "Activo", pasarlo a "Inactivo"
         var pedidosActivosAnteriores = await _context.Pedidos
             .Where(p => p.ContratoId == pedido.ContratoId &&
                         p.Id != pedido.Id &&
@@ -283,7 +282,6 @@ public class PedidoService : IPedidoService
                 throw new DeudaVigenteConfirmationException("El pedido seleccionado posee deuda vigente. ¿Desea duplicar el pedido igualmente?");
         }
         
-        // 5. Crear el nuevo pedido en estado "Pendiente" clonando los consorcios del pedido origen
         var nuevoPedido = new Pedido
         {
             ContratoId = pedidoOrigen.ContratoId,
@@ -384,7 +382,6 @@ public class PedidoService : IPedidoService
             ws.Cell(row, 8).Value = c.CbuCuit ?? string.Empty;
             ws.Cell(row, 9).Value = c.UnidadesFuncionales?.ToString() ?? string.Empty;
 
-            // Evitar que Excel convierta CUIT o CBU a notación científica
             ws.Cell(row, 2).Style.NumberFormat.Format = "@";
             ws.Cell(row, 7).Style.NumberFormat.Format = "@";
             ws.Cell(row, 8).Style.NumberFormat.Format = "@";

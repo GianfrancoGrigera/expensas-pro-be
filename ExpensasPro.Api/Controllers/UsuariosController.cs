@@ -15,7 +15,7 @@ namespace ExpensasPro.Api.Controllers;
 public class UsuariosController : ControllerBase
 {
     private readonly UserManager<Usuario> _userManager;
-    private readonly RoleManager<Rol> _roleManager; // O IdentityRole si usás string
+    private readonly RoleManager<Rol> _roleManager;
     private readonly IEmailService _emailService;
     private readonly IConfiguration _configuration;
 
@@ -189,7 +189,6 @@ public class UsuariosController : ControllerBase
         if (!rolExiste)
             return BadRequest(new { message = $"El rol '{dto.Rol}' no existe en el sistema." });
 
-        // La contraseña NO se modifica en la edición
         usuario.Nombre = dto.Nombre.Trim();
         usuario.Apellido = dto.Apellido.Trim();
         usuario.Email = emailNormalizado;
@@ -204,7 +203,6 @@ public class UsuariosController : ControllerBase
             });
         }
 
-        // Actualizar rol si cambió
         var rolesActuales = await _userManager.GetRolesAsync(usuario);
         if (!rolesActuales.Contains(dto.Rol))
         {

@@ -68,7 +68,6 @@ public class AuthService : IAuthService
 
         var chars = new char[longitud];
 
-        // Garantizar al menos un carácter de cada grupo
         chars[0] = mayusculas[RandomNumberGenerator.GetInt32(mayusculas.Length)];
         chars[1] = minusculas[RandomNumberGenerator.GetInt32(minusculas.Length)];
         chars[2] = numeros[RandomNumberGenerator.GetInt32(numeros.Length)];
@@ -79,7 +78,6 @@ public class AuthService : IAuthService
             chars[i] = todos[RandomNumberGenerator.GetInt32(todos.Length)];
         }
 
-        // Mezclar posiciones usando Fisher-Yates con RandomNumberGenerator
         for (var i = chars.Length - 1; i > 0; i--)
         {
             var j = RandomNumberGenerator.GetInt32(i + 1);

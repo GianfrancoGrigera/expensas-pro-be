@@ -135,7 +135,7 @@ public class CargaExpensasService : ICargaExpensasService
         var fecha1Raw = table.Rows[4][3];
         var fecha2Raw = table.Rows[5][3];
         var mailRespuesta = table.Rows[6][3]?.ToString()?.Trim() ?? string.Empty;
-        var periodo = table.Rows[7][3]?.ToString()?.Trim(); // Opcional
+        var periodo = table.Rows[7][3]?.ToString()?.Trim();
 
         if (string.IsNullOrWhiteSpace(adminNombre)) errores.Add("D2 (Administracion) es obligatorio.");
         if (string.IsNullOrWhiteSpace(consorcioNombre)) errores.Add("D3 (Consorcio) es obligatorio.");
@@ -229,7 +229,6 @@ public class CargaExpensasService : ICargaExpensasService
 
         var ahora = DateTime.Now;
         
-        // Guardar carga + expensas + generar PDFs + subir a la nube
         var archivoPublicacion = new ArchivoPublicacion()
         {
             Nombre = archivo.FileName,

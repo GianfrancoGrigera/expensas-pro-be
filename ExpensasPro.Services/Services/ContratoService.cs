@@ -125,7 +125,6 @@ public class ContratoService : IContratoService
         var representante = await _context.Users.FirstOrDefaultAsync(u => u.Id == dto.UsuarioRepresentanteId && u.Activo)
                             ?? throw new ArgumentException($"El usuario representante con ID {dto.UsuarioRepresentanteId} no existe o está inactivo.");
 
-        // 3. Instanciar el Contrato junto con su Pedido inicial en estado "Pendiente"
         var contrato = new Contrato
         {
             Codigo = dto.Codigo,

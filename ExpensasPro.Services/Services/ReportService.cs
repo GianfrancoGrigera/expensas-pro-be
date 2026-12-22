@@ -56,7 +56,6 @@ public class ReportService : IReportService
             query = query.Where(x => x.CodigoConsorcio == filterDto.CodigoConsorcio.Value);
         }
 
-        // Agrupamos por carga + contrato + consorcio para calcular totales y vigencia
         var agrupado = await query
             .GroupBy(x => new
             {

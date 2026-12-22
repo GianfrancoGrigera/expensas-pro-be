@@ -18,11 +18,9 @@ var builder = WebApplication.CreateBuilder(args);
 QuestPDF.Settings.License = LicenseType.Community;
 System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
 
-// 1. Base de datos
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 2. Identity
 builder.Services.AddDataProtection();
 builder.Services.AddIdentityCore<Usuario>(options =>
     {
@@ -34,7 +32,6 @@ builder.Services.AddIdentityCore<Usuario>(options =>
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
-// 3. Autenticación JWT
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
 
@@ -81,7 +78,6 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-// 4. Swagger con soporte para Bearer Token
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo { Title = "ExpensasPro API", Version = "v1" });
@@ -121,11 +117,9 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Ejecutar Seed inicial de Roles y Usuario Admin
 await DbInitializer.SeedIdentityAsync(app.Services);
 await DbInitializer.SeedInitialDataAsync(app.Services);
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

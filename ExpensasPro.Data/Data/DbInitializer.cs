@@ -56,7 +56,6 @@ public class DbInitializer
         using var scope = serviceProvider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        // 1. Condiciones frente al IVA
         if (!await context.CondicionesIva.AnyAsync())
         {
             var condicionesIva = new List<CondicionIva>
@@ -71,7 +70,6 @@ public class DbInitializer
             await context.SaveChangesAsync();
         }
 
-        // 2. Provincias y Ciudades iniciales
         if (!await context.Provincias.AnyAsync())
         {
             var provincias = new List<Provincia>

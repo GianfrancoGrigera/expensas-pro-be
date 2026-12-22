@@ -5,13 +5,11 @@ namespace ExpensasPro.Services.Services.Interfaces;
 
 public interface IPublicacionService
 {
-    // Archivos de Publicación
     Task<IEnumerable<ArchivoPublicacionResponseDto>> GetArchivosPublicacionAsync();
     Task<ArchivoPublicacionResponseDto?> GetArchivoPublicacionByIdAsync(int id);
     Task<ArchivoPublicacionResponseDto> ProcessArchivoAsync(CreateArchivoPublicacionDto dto);
     Task<bool> DeleteArchivoPublicacionAsync(int id);
 
-    // Expensas
     Task<IEnumerable<ReporteDeudaProcesadaDto>> GetExpensasAsync(
         int? contratoId = null,
         int? consorcioId = null,

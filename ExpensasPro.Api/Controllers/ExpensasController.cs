@@ -54,7 +54,6 @@ public class ExpensasController : ControllerBase
         }
     }
     
-    // Endpoint público útil para un portal de pago de propietarios usando el código de 16 caracteres
     [HttpGet("codigo-pago/{codigoPago}")]
     [AllowAnonymous]
     public async Task<ActionResult<ReporteDeudaProcesadaDto>> GetByCodigoPago(string codigoPago)

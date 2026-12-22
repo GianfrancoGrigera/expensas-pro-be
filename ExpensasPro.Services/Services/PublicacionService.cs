@@ -69,13 +69,11 @@ public class PublicacionService : IPublicacionService
         var usuarioId = _currentUser.UsuarioId
                         ?? throw new UnauthorizedAccessException("No se pudo identificar al usuario autenticado.");
 
-        // Validar permisos por contrato si no es Admin
         if (!_currentUser.IsAdmin)
         {
             throw new UnauthorizedAccessException("Solo puedes publicar expensas correspondientes a tu contrato.");
         }
         
-        // Cargar en memoria los consorcios únicos referenciados para validar existencia y relación con Contrato
         var consorcioIds = dto.Expensas.Select(e => e.ConsorcioId).Distinct().ToList();
         var consorciosMap = await _context.Consorcios
             .AsNoTracking()
@@ -129,7 +127,6 @@ public class PublicacionService : IPublicacionService
         var archivo = await _context.ArchivosPublicacion.FirstOrDefaultAsync(a => a.Id == id);
         if (archivo is null) return false;
 
-        // Como configuraste DeleteBehavior.Cascade en AppDbContext, elimina el archivo y sus expensas asociadas
         _context.ArchivosPublicacion.Remove(archivo);
         await _context.SaveChangesAsync();
         return true;
@@ -226,7 +223,6 @@ public class PublicacionService : IPublicacionService
             query = query.Where(e => e.ArchivoPublicacion.FechaProcesamiento < hastaExclusivo);
         }
 
-        // 4. Agrupar por ArchivoPublicacion + Contrato + Consorcio para calcular totales y vigencia
         var agrupadoQuery = query
             .GroupBy(e => new
             {
