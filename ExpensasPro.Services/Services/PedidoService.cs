@@ -142,6 +142,10 @@ public class PedidoService : IPedidoService
 
         var usuarioId = _currentUser.UsuarioId
             ?? throw new UnauthorizedAccessException("No se pudo identificar al usuario autenticado.");
+        
+        var contrato = await _context.Contratos.FirstOrDefaultAsync(c => c.Id == pedido.ContratoId);
+        if (contrato != null && !contrato.Activo)
+            throw new InvalidOperationException($"El Contrato se encuentra inactivo.");
 
         if (pedido.Estado != PedidoEstado.Pendiente)
             throw new InvalidOperationException($"Solo se pueden activar pedidos en estado 'Pendiente'. Estado actual: '{pedido.Estado}'.");
@@ -195,6 +199,10 @@ public class PedidoService : IPedidoService
 
         var usuarioId = _currentUser.UsuarioId
                         ?? throw new UnauthorizedAccessException("No se pudo identificar al usuario autenticado.");
+        
+        var contrato = await _context.Contratos.FirstOrDefaultAsync(c => c.Id == pedido.ContratoId);
+        if (contrato != null && !contrato.Activo)
+            throw new InvalidOperationException($"El Contrato se encuentra inactivo.");
 
         if (pedido.Estado != PedidoEstado.Pendiente)
             throw new InvalidOperationException($"Solo se pueden anular pedidos en estado 'Pendiente'. Estado actual: '{pedido.Estado}'.");
@@ -245,6 +253,10 @@ public class PedidoService : IPedidoService
 
         var usuarioId = _currentUser.UsuarioId
             ?? throw new UnauthorizedAccessException("No se pudo identificar al usuario autenticado.");
+        
+        var contrato = await _context.Contratos.FirstOrDefaultAsync(c => c.Id == pedidoOrigen.ContratoId);
+        if (contrato != null && !contrato.Activo)
+            throw new InvalidOperationException($"El Contrato se encuentra inactivo.");
 
         if (pedidoOrigen.Estado == PedidoEstado.Pendiente)
             throw new InvalidOperationException("No se puede duplicar un pedido que se encuentra en estado 'Pendiente'.");

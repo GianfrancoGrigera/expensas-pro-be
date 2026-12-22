@@ -111,6 +111,10 @@ public class ConsorcioService : IConsorcioService
                          .Include(p => p.HistorialCambios)
                          .FirstOrDefaultAsync(p => p.Id == dto.PedidoId)
                      ?? throw new ArgumentException($"El pedido con ID {dto.PedidoId} no existe.");
+        
+        var contrato = await _context.Contratos.FirstOrDefaultAsync(c => c.Id == pedido.ContratoId);
+        if (contrato != null && !contrato.Activo)
+            throw new InvalidOperationException($"El Contrato se encuentra inactivo.");
 
         if (pedido.Estado != PedidoEstado.Pendiente)
             throw new InvalidOperationException($"Solo se pueden crear consorcios en pedidos en estado 'Pendiente'. Estado actual del pedido: '{pedido.Estado}'.");
@@ -165,6 +169,10 @@ public class ConsorcioService : IConsorcioService
 
         var usuarioId = _currentUser.UsuarioId
                         ?? throw new UnauthorizedAccessException("No se pudo identificar al usuario autenticado.");
+        
+        var contrato = await _context.Contratos.FirstOrDefaultAsync(c => c.Id == consorcio.Pedido.ContratoId);
+        if (contrato != null && !contrato.Activo)
+            throw new InvalidOperationException($"El Contrato se encuentra inactivo.");
 
         if (consorcio.Pedido.Estado != PedidoEstado.Pendiente)
             throw new InvalidOperationException($"Solo se pueden editar consorcios cuyo pedido se encuentre en estado 'Pendiente'. Estado actual del pedido: '{consorcio.Pedido.Estado}'.");
@@ -245,6 +253,10 @@ public class ConsorcioService : IConsorcioService
         
         var usuarioId = _currentUser.UsuarioId
                         ?? throw new UnauthorizedAccessException("No se pudo identificar al usuario autenticado.");
+        
+        var contrato = await _context.Contratos.FirstOrDefaultAsync(c => c.Id == consorcio.Pedido.ContratoId);
+        if (contrato != null && !contrato.Activo)
+            throw new InvalidOperationException($"El Contrato se encuentra inactivo.");
         
         var pedido = await _context.Pedidos
             .Include(x => x.HistorialCambios)

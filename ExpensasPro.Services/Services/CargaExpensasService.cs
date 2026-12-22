@@ -60,14 +60,17 @@ public class CargaExpensasService : ICargaExpensasService
             .Include(c => c.Pedido)
             .ThenInclude(p => p.Contrato)
             .FirstOrDefaultAsync(c => c.Id == consorcioId);
-
+        
         if (consorcio is null)
             return new CargaExpensaResultDto { Exito = false, Mensaje = "No se encontró el consorcio.", Errores = { "Consorcio inexistente." } };
+        
+        var contrato = consorcio.Pedido.Contrato;
+        if (contrato != null && !contrato.Activo)
+            throw new InvalidOperationException($"El Contrato se encuentra inactivo.");
 
         if (consorcio.Pedido.Estado != PedidoEstado.Activo)
             return new CargaExpensaResultDto { Exito = false, Mensaje = "El pedido asociado debe estar en estado Activo.", Errores = { "El pedido asociado al consorcio no se encuentra en estado Activo." } };
-
-        var contrato = consorcio.Pedido.Contrato;
+        
         var pedidoId = consorcio.PedidoId;
         var pedido = await _context.Pedidos
             .Include(x => x.Consorcios)
