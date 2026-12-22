@@ -68,6 +68,7 @@ builder.Services.AddScoped<IPublicacionService, PublicacionService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICargaExpensasService, CargaExpensasService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IDatosReferenciaService, DatosReferenciaService>();
 
 builder.Services.Configure<EmailSettings>(
     builder.Configuration.GetSection(EmailSettings.SectionName));

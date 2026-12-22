@@ -1,10 +1,9 @@
-using ExpensasPro.Data.Data;
 using ExpensasPro.Data.Entities;
 using ExpensasPro.Services.DTOs.DatosReferencia;
+using ExpensasPro.Services.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ExpensasPro.Api.Controllers;
 
@@ -13,68 +12,42 @@ namespace ExpensasPro.Api.Controllers;
 [Authorize]
 public class DatosReferenciaController : ControllerBase
 {
-    private readonly AppDbContext _context;
     private readonly UserManager<Usuario> _userManager;
+    private readonly IDatosReferenciaService _datosReferenciaService;
 
-    public DatosReferenciaController(AppDbContext context, UserManager<Usuario> userManager)
+    public DatosReferenciaController(UserManager<Usuario> userManager, IDatosReferenciaService datosReferenciaService)
     {
-        _context = context;
         _userManager = userManager;
+        _datosReferenciaService = datosReferenciaService;
     }
 
     [HttpGet("provincias")]
     public async Task<ActionResult<IEnumerable<ProvinciaDto>>> GetProvincias()
     {
-        var provincias = await _context.Provincias
-            .AsNoTracking()
-            .OrderBy(p => p.Nombre)
-            .Select(p => new ProvinciaDto
-            {
-                Id = p.Id,
-                Nombre = p.Nombre
-            })
-            .ToListAsync();
-
+        var provincias = await _datosReferenciaService.GetAllProvinciasAsync();
+        
         return Ok(provincias);
     }
     
     [HttpGet("provincias/{provinciaId:int}/ciudades")]
     public async Task<ActionResult<IEnumerable<CiudadDto>>> GetCiudadesPorProvincia(int provinciaId)
     {
-        var existeProvincia = await _context.Provincias.AnyAsync(p => p.Id == provinciaId);
-        if (!existeProvincia)
-            return NotFound(new { message = $"No se encontró la provincia con ID {provinciaId}." });
-
-        var ciudades = await _context.Ciudades
-            .AsNoTracking()
-            .Where(c => c.ProvinciaId == provinciaId)
-            .OrderBy(c => c.Nombre)
-            .Select(c => new CiudadDto
-            {
-                Id = c.Id,
-                Nombre = c.Nombre,
-                CodigoPostal = c.CodigoPostal,
-                ProvinciaId = c.ProvinciaId
-            })
-            .ToListAsync();
-
-        return Ok(ciudades);
+        try
+        {
+            var ciudades = await _datosReferenciaService.GetCiudadesByPronviciaIdAsync(provinciaId);
+            return Ok(ciudades);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
     
     [HttpGet("condiciones-iva")]
     public async Task<ActionResult<IEnumerable<CondicionIvaDto>>> GetCondicionesIva()
     {
-        var condiciones = await _context.CondicionesIva
-            .AsNoTracking()
-            .OrderBy(c => c.Id)
-            .Select(c => new CondicionIvaDto
-            {
-                Id = c.Id,
-                Descripcion = c.Descripcion
-            })
-            .ToListAsync();
-
-        return Ok(condiciones);
+        var condicionesIva = await _datosReferenciaService.GetCondicionesIvaAsync();
+        return Ok(condicionesIva);
     }
     
     [HttpGet("representantes")]
