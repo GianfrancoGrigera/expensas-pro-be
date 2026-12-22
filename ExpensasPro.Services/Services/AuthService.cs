@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using ExpensasPro.Data.Data;
 using ExpensasPro.Data.Entities;
+using ExpensasPro.Services.DTOs.Auth;
 using ExpensasPro.Services.Services.Email;
 using ExpensasPro.Services.Services.Email.Interfaces;
 using ExpensasPro.Services.Services.Interfaces;
@@ -13,12 +14,14 @@ public class AuthService : IAuthService
     private readonly AppDbContext _context;
     private readonly UserManager<Usuario> _userManager;
     private readonly IEmailService _emailService;
+    private readonly ICurrentUserService _currentUser;
     
-    public AuthService(AppDbContext context, UserManager<Usuario> userManager, IEmailService emailService)
+    public AuthService(AppDbContext context, UserManager<Usuario> userManager, IEmailService emailService, ICurrentUserService currentUser)
     {
         _context = context;
         _userManager = userManager;
         _emailService = emailService;
+        _currentUser = currentUser;
     }
     
     public async Task RecuperarPasswordAsync(string email)
@@ -84,5 +87,35 @@ public class AuthService : IAuthService
         }
 
         return new string(chars);
+    }
+    
+    public async Task<(bool Exito, IEnumerable<string> Errores)> CambiarPasswordAsync(ChangePasswordDto dto)
+    {
+        var usuarioId = _currentUser.UsuarioId;
+        if (usuarioId == null)
+            return (false, new[] { "Usuario no autenticado." });
+
+        var usuario = await _userManager.FindByIdAsync(usuarioId.ToString()!);
+        if (usuario == null)
+            return (false, new[] { "Usuario no encontrado." });
+
+        if (dto.PasswordActual == dto.PasswordNueva)
+            return (false, new[] { "La nueva contraseña no puede ser igual a la actual." });
+
+        var result = await _userManager.ChangePasswordAsync(usuario, dto.PasswordActual, dto.PasswordNueva);
+
+        if (!result.Succeeded)
+        {
+            var errores = result.Errors.Select(e => e.Code switch
+            {
+                "PasswordMismatch" => "La contraseña actual es incorrecta.",
+                "PasswordTooShort" => "La nueva contraseña no cumple la longitud mínima.",
+                _ => e.Description
+            });
+
+            return (false, errores);
+        }
+
+        return (true, Array.Empty<string>());
     }
 }

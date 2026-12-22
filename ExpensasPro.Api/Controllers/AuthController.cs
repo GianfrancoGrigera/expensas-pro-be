@@ -108,4 +108,15 @@ public class AuthController : ControllerBase
             message = "Si el correo electrónico ingresado se encuentra registrado y activo, recibirás una contraseña provisoria en tu casilla."
         });
     }
+    
+    [Authorize]
+    [HttpPost("cambiar-password")]
+    public async Task<IActionResult> CambiarPassword([FromBody] ChangePasswordDto dto)
+    {
+        var (exito, errores) = await _authService.CambiarPasswordAsync(dto);
+        if (!exito)
+            return BadRequest(new { errores });
+
+        return Ok(new { mensaje = "Contraseña actualizada correctamente." });
+    }
 }
